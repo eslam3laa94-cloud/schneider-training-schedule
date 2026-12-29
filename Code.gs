@@ -376,17 +376,31 @@ function handleDeleteRoom_(roomId) {
 
 function handleSetAdminPin_(newPin) {
   if (!newPin || newPin.length < 4) throw new Error("PIN_TOO_SHORT");
+  const normalized = String(newPin)
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .trim();
+  if (normalized.length < 4) throw new Error("PIN_TOO_SHORT");
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_SETTINGS);
   const data = sheet.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === "adminPin") {
-      sheet.getRange(i + 1, 2).setNumberFormat("@").setValue("'" + newPin);
-      return { ok: true };
+  let updated = false;
+  for (let i = data.length - 1; i >= 1; i--) {
+    if (String(data[i][0]).trim() === "adminPin") {
+      if (!updated) {
+        sheet.getRange(i + 1, 2).setNumberFormat("@").setValue("'" + normalized);
+        updated = true;
+      } else {
+        sheet.deleteRow(i + 1);
+      }
     }
   }
-  sheet.appendRow(["adminPin", "'" + newPin]);
-  return { ok: true };
+  if (!updated) {
+    const r = sheet.getLastRow() + 1;
+    sheet.getRange(r, 1, 1, 2).setValues([["adminPin", "'" + normalized]]);
+    sheet.getRange(r, 2).setNumberFormat("@");
+  }
+  return { ok: true, changed: true };
 }
 
 /* ---------- Auth Helpers ---------- */

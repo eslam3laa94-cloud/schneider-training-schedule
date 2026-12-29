@@ -1373,9 +1373,11 @@
       return ids;
     }
     function getMonthTrainings(y, m) {
-      const weeks = getMonthWeeks(y, m);
-      const min = toISO(weeks[0][0]), max = toISO(weeks[weeks.length - 1][6]);
-      return state.trainings.filter(t => overlaps(t.start, t.end, min, max)).sort((a, b) => a.start.localeCompare(b.start));
+      const monthStart = toISO(new Date(y, m, 1));
+      const monthEnd = toISO(new Date(y, m + 1, 0));
+      return state.trainings
+        .filter(t => overlaps(t.start, t.end, monthStart, monthEnd))
+        .sort((a, b) => a.start.localeCompare(b.start));
     }
 
     function escapeHtml(s) {
@@ -1497,11 +1499,18 @@
       });
       html += `</div>`;
 
+      const monthStart = toISO(new Date(currentYear, currentMonth, 1));
+      const monthEnd = toISO(new Date(currentYear, currentMonth + 1, 0));
+
       weeks.forEach((week, wi) => {
         const wStart = toISO(week[0]), wEnd = toISO(week[6]);
         html += `<div class="matrix-week">`;
         state.rooms.forEach(room => {
-          const rows = state.trainings.filter(t => t.room === room.id && overlaps(t.start, t.end, wStart, wEnd));
+          const rows = state.trainings.filter(t =>
+            t.room === room.id &&
+            overlaps(t.start, t.end, wStart, wEnd) &&
+            overlaps(t.start, t.end, monthStart, monthEnd)
+          );
           const minH = rows.length === 0 ? 54 : Math.max(82, rows.length * 72 + 14);
           html += `<div class="matrix-row" style="min-height:${minH}px;">`;
           html += `<div class="matrix-room">${escapeHtml(room.id)}</div>`;
@@ -1632,8 +1641,7 @@
           <div style="font-size:15px;font-weight:800;" dir="auto">${escapeHtml(t.title)}</div>
           <div class="row-gap muted">
             <span>${tr("clientLbl")}: <strong style="color:var(--text);">${escapeHtml(t.client || "—")}</strong></span>
-            <span>${tr("audLbl")}: <strong style="color:var(--text);">${escapeHtml(audienceLabel(t.audience))}</strong></span>
-            <span>${tr("countLbl")}: <strong style="color:var(--text);" class="tabular">${t.count || "—"}</strong></span>
+            <span>${tr("audLbl")}: <strong style="color:var(--text);" class="tabular">${escapeHtml([t.count ? String(t.count) : "", t.audience ? audienceLabel(t.audience) : ""].filter(Boolean).join(" ") || "—")}</strong></span>
           </div>
           ${dailyHtml}
           <div class="row-between divider" style="font-size:12px;">
@@ -2173,11 +2181,17 @@
       if (isLive()) {
         try {
           const res = await apiPost({ action: "setAdminPin", newPin: np });
-          if (!res.ok) throw new Error(res.error);
-          session.adminPin = np; saveSession(); document.getElementById("newAdminPin").value = ""; toast(tr("saved"));
+          if (!res.ok) { toast(`${tr("syncFail")} (${res.error || "error"})`); return; }
+          session.adminPin = np; saveSession();
+          document.getElementById("newAdminPin").value = "";
+          document.getElementById("adminPinInput").value = "";
+          toast(lang === "ar" ? "تم تغيير الرمز ✓ الرمز القديم لم يعد يعمل" : "PIN updated ✓ Old PIN no longer works");
         } catch (err) { toast(tr("syncFail")); }
       } else {
-        state.adminPin = np; saveDemo(); session.adminPin = np; saveSession(); document.getElementById("newAdminPin").value = ""; toast(tr("saved"));
+        state.adminPin = np; saveDemo(); session.adminPin = np; saveSession();
+        document.getElementById("newAdminPin").value = "";
+        document.getElementById("adminPinInput").value = "";
+        toast(lang === "ar" ? "تم تغيير الرمز محليًا ✓" : "PIN updated locally ✓");
       }
     });
 
@@ -2190,8 +2204,17 @@
 
     /* ========= PWA Service Worker & Install Prompt ========= */
     if ("serviceWorker" in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController || swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+          .then(reg => { reg.update().catch(() => {}); })
+          .catch(() => {});
       });
     }
     window.addEventListener("beforeinstallprompt", (e) => {
