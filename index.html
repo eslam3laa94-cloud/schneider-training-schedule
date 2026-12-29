@@ -196,7 +196,7 @@
     .bar-conflict { box-shadow: 0 0 0 2px var(--danger); }
 
     .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .matrix { min-width: 680px; direction: ltr; }
+    .matrix { min-width: 780px; direction: ltr; }
     .matrix-row {
       position: relative;
       display: grid;
@@ -234,22 +234,46 @@
     }
     .bars-layer {
       position: absolute; top: 4px; bottom: 4px; left: 58px; right: 0;
-      pointer-events: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 3px;
+      pointer-events: none; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 0 2px;
     }
     .bar-btn {
       pointer-events: auto;
       position: relative;
       text-align: left;
-      padding: 5px 8px;
+      padding: 0;
       border-radius: 9px;
       font-size: 12px;
       color: var(--text);
-      display: block;
-      min-height: 40px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 62px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09);
     }
-    .bar-title { font-weight: 800; line-height: 1.2; }
-    .bar-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .bar-head { padding: 5px 8px 4px; min-width: 0; }
+    .bar-title { font-weight: 800; line-height: 1.2; font-size: 12px; }
+    .bar-meta { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+    .bar-days {
+      display: grid;
+      direction: ltr;
+      border-top: 1px solid rgba(128, 128, 128, 0.24);
+      background: rgba(128, 128, 128, 0.07);
+      min-height: 22px;
+    }
+    .bar-day-cell {
+      padding: 2px 3px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      border-right: 1px solid rgba(128, 128, 128, 0.2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+    .bar-day-cell:last-child { border-right: none; }
+    .bar-day-cell.empty { color: var(--muted); opacity: 0.55; font-weight: 500; }
+    .bar-day-cell.wknd-off { opacity: 0.25; }
     .date-pill {
       min-width: 24px; height: 20px; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
@@ -272,6 +296,7 @@
     @media (min-width: 560px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .stats-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 680px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stats-grid.single { grid-template-columns: 1fr !important; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .chip {
@@ -547,12 +572,12 @@
 
       <!-- VIEW: STATS -->
       <section id="view-stats" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-        <div class="stats-grid">
+        <div id="statsGrid" class="stats-grid">
           <div class="card">
             <h2 class="card-title" data-i18n="roomUtilTitle">إشغال المعامل هذا الشهر</h2>
             <div id="roomStats" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;"></div>
           </div>
-          <div class="card">
+          <div id="instructorStatsCard" class="card hidden">
             <h2 class="card-title" data-i18n="instDaysTitle">أيام التدريس لكل محاضر</h2>
             <div id="instructorStats" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;"></div>
           </div>
@@ -1477,7 +1502,7 @@
         html += `<div class="matrix-week">`;
         state.rooms.forEach(room => {
           const rows = state.trainings.filter(t => t.room === room.id && overlaps(t.start, t.end, wStart, wEnd));
-          const minH = Math.max(58, rows.length * 46 + 12);
+          const minH = rows.length === 0 ? 54 : Math.max(82, rows.length * 72 + 14);
           html += `<div class="matrix-row" style="min-height:${minH}px;">`;
           html += `<div class="matrix-room">${escapeHtml(room.id)}</div>`;
           week.forEach((d, di) => {
@@ -1489,18 +1514,41 @@
             rows.forEach(t => {
               const sIdx = Math.max(0, Math.round((fromISO(t.start) - week[0]) / 86400000));
               const eIdx = Math.min(6, Math.round((fromISO(t.end) - week[0]) / 86400000));
+              const span = eIdx - sIdx + 1;
               const ds = getDailySummary(t);
-              const meta = [];
-              if (t.client) meta.push(t.client);
-              if (t.audience) meta.push(audienceLabel(t.audience));
-              if (t.count) meta.push(t.count);
-              if (ds.uniqueNames.length === 1) meta.push(ds.uniqueNames[0]);
-              else if (ds.uniqueNames.length > 1) meta.push(tr("instCount")(ds.uniqueNames.length));
-              html += `<button type="button" data-edit-id="${escapeHtml(t.id)}" dir="auto"
+
+              // Format: "Client Name (5 مهندسين)" / "Client Name (8)" / "Client Name (فنيين)"
+              const groupParts = [];
+              if (t.count !== "" && t.count !== null && t.count !== undefined && Number(t.count) > 0) {
+                groupParts.push(String(t.count));
+              }
+              if (t.audience) groupParts.push(audienceLabel(t.audience));
+              const groupTag = groupParts.length ? `(${groupParts.join(" ")})` : "";
+              const metaLine = [t.client || "", groupTag].filter(Boolean).join(" ").trim();
+
+              // Day-aligned instructor grid (each cell sits over its exact day column)
+              let dayCells = "";
+              for (let di = sIdx; di <= eIdx; di++) {
+                const iso = toISO(week[di]);
+                const isWknd = di >= 5;
+                const inst = (ds.map[iso] || "").trim();
+                if (isWknd && !t.includeWeekend && !inst) {
+                  dayCells += `<div class="bar-day-cell wknd-off"></div>`;
+                } else if (inst) {
+                  dayCells += `<div class="bar-day-cell" dir="auto" title="${escapeHtml(inst)}">${escapeHtml(inst)}</div>`;
+                } else {
+                  dayCells += `<div class="bar-day-cell empty">—</div>`;
+                }
+              }
+
+              html += `<button type="button" data-edit-id="${escapeHtml(t.id)}"
                 class="bar-btn bar-${t.status} ${conflicts.has(t.id) ? "bar-conflict" : ""}"
-                style="margin-left:${(sIdx / 7) * 100}%;width:${((eIdx - sIdx + 1) / 7) * 100}%;">
-                <div class="bar-title truncate">${conflicts.has(t.id) ? "⚠️ " : ""}${escapeHtml(t.title)}</div>
-                <div class="bar-meta truncate">${escapeHtml(meta.join(" · ") || tr("kpiMissing"))}</div>
+                style="margin-left:${(sIdx / 7) * 100}%;width:${(span / 7) * 100}%;">
+                <div class="bar-head">
+                  <div class="bar-title truncate" dir="auto">${conflicts.has(t.id) ? "⚠️ " : ""}${escapeHtml(t.title)}</div>
+                  <div class="bar-meta truncate" dir="auto">${escapeHtml(metaLine || tr("kpiMissing"))}</div>
+                </div>
+                <div class="bar-days" style="grid-template-columns:repeat(${span}, minmax(0, 1fr));">${dayCells}</div>
               </button>`;
             });
             html += `</div>`;
@@ -1598,6 +1646,7 @@
     }
 
     function renderStats() {
+      const adm = isAdmin();
       const items = getMonthTrainings(currentYear, currentMonth).filter(t => t.status !== "cancelled");
       const maxR = Math.max(1, ...state.rooms.map(r => items.filter(t => t.room === r.id).length));
       document.getElementById("roomStats").innerHTML = state.rooms.map(r => {
@@ -1606,19 +1655,28 @@
           <div class="prog-track"><div class="prog-fill" style="width:${Math.round((cnt / maxR) * 100)}%;background:var(--primary);"></div></div></div>`;
       }).join("");
 
-      const instMap = {};
-      items.forEach(t => {
-        const ds = getDailySummary(t);
-        ds.assigned.forEach(d => { const n = ds.map[d.iso].trim(); instMap[n] = (instMap[n] || 0) + 1; });
-      });
-      const instArr = Object.entries(instMap).sort((a, b) => b[1] - a[1]);
+      const instCard = document.getElementById("instructorStatsCard");
+      const statsGrid = document.getElementById("statsGrid");
       const instEl = document.getElementById("instructorStats");
-      if (!instArr.length) {
-        instEl.innerHTML = `<div class="muted">${tr("noInstStats")}</div>`;
+      instCard.classList.toggle("hidden", !adm);
+      statsGrid.classList.toggle("single", !adm);
+
+      if (!adm) {
+        instEl.innerHTML = "";
       } else {
-        const maxD = Math.max(1, ...instArr.map(x => x[1]));
-        instEl.innerHTML = instArr.map(([n, d]) => `<div><div class="row-between" style="font-size:12px;margin-bottom:4px;"><strong>${escapeHtml(n)}</strong><span class="muted tabular">${tr("dayUnit")(d)}</span></div>
-          <div class="prog-track"><div class="prog-fill" style="width:${Math.round((d / maxD) * 100)}%;background:var(--blue);"></div></div></div>`).join("");
+        const instMap = {};
+        items.forEach(t => {
+          const ds = getDailySummary(t);
+          ds.assigned.forEach(d => { const n = ds.map[d.iso].trim(); instMap[n] = (instMap[n] || 0) + 1; });
+        });
+        const instArr = Object.entries(instMap).sort((a, b) => b[1] - a[1]);
+        if (!instArr.length) {
+          instEl.innerHTML = `<div class="muted">${tr("noInstStats")}</div>`;
+        } else {
+          const maxD = Math.max(1, ...instArr.map(x => x[1]));
+          instEl.innerHTML = instArr.map(([n, d]) => `<div><div class="row-between" style="font-size:12px;margin-bottom:4px;"><strong>${escapeHtml(n)}</strong><span class="muted tabular">${tr("dayUnit")(d)}</span></div>
+            <div class="prog-track"><div class="prog-fill" style="width:${Math.round((d / maxD) * 100)}%;background:var(--blue);"></div></div></div>`).join("");
+        }
       }
 
       const clients = [...new Set(items.map(t => t.client).filter(Boolean))];
