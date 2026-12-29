@@ -456,7 +456,8 @@
           <button type="button" id="btnGateRefresh" class="btn" data-i18n="refreshStatus">تحديث الحالة</button>
           <button type="button" id="btnGateChangeName" class="btn" data-i18n="changeName">تغيير الاسم</button>
         </div>
-        <button type="button" id="btnGateTryAdmin" class="btn btn-soft hidden" data-i18n="demoAdminSwitch">تجربة الدخول كمسؤول</button>
+        <button type="button" id="btnGateAdminFromStatus" class="btn btn-soft" data-i18n="adminLoginBtn">دخول المسؤول (Admin)</button>
+        <button type="button" id="btnGateTryAdmin" class="btn hidden" data-i18n="demoAdminSwitch">تجربة الدخول كمسؤول</button>
       </div>
     </div>
   </div>
@@ -1946,7 +1947,21 @@
     document.getElementById("btnGateRefresh").addEventListener("click", () => syncFromServer(true));
     document.getElementById("btnGateChangeName").addEventListener("click", () => {
       currentMember = null; session = { mode: "none", adminPin: "", userId: null }; saveSession();
-      document.getElementById("gateNameInput").value = ""; renderRoot();
+      document.getElementById("gateNameInput").value = "";
+      document.getElementById("adminPinBox").classList.add("hidden");
+      renderRoot();
+    });
+    document.getElementById("btnGateAdminFromStatus").addEventListener("click", () => {
+      document.getElementById("gateStatusBox").classList.add("hidden");
+      document.getElementById("gateFormBox").classList.remove("hidden");
+      document.getElementById("gateError").classList.add("hidden");
+      if (!isLive() && !state.adminPin) {
+        session = { mode: "admin", userId: "u-admin", adminPin: "" };
+        saveSession(); activeTab = "admin"; syncFromServer(false); return;
+      }
+      document.getElementById("adminPinBox").classList.remove("hidden");
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminPinInput").focus();
     });
     document.getElementById("btnGateTryAdmin").addEventListener("click", () => {
       session = { mode: "admin", userId: "u-admin", adminPin: state.adminPin || "1234" };
