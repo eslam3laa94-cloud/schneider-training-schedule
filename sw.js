@@ -1,4 +1,4 @@
-const CACHE_NAME = "se-training-pwa-v2";
+const CACHE_NAME = "se-training-pwa-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -28,6 +28,23 @@ self.addEventListener("fetch", (event) => {
 
   // Never cache Google Apps Script API requests — always hit network
   if (url.includes("script.google.com") || url.includes("script.googleusercontent.com") || req.method !== "GET") {
+    return;
+  }
+
+  // Network-first for HTML so updates reach phones immediately
+  const isHtml = req.mode === "navigate" || url.endsWith("/") || url.endsWith(".html");
+  if (isHtml) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
+    );
     return;
   }
 

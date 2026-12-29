@@ -1181,15 +1181,23 @@
       return a || tr("audNone");
     }
 
+    /* ========= Digit Normalization (supports Arabic/Persian keyboards) ========= */
+    function normalizeDigits(str) {
+      return String(str || "")
+        .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+        .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+        .trim();
+    }
+
     /* ========= Google Sheets API ========= */
     async function apiPost(payload) {
       const res = await fetch(sheetUrl, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          ...payload,
           deviceId: deviceId,
-          adminPin: session.mode === "admin" ? (session.adminPin || "") : ""
+          adminPin: session.mode === "admin" ? (session.adminPin || "") : "",
+          ...payload
         })
       });
       return res.json();
@@ -1911,12 +1919,17 @@
     });
 
     document.getElementById("btnConfirmAdminPin").addEventListener("click", async () => {
-      const pin = document.getElementById("adminPinInput").value.trim();
+      const pin = normalizeDigits(document.getElementById("adminPinInput").value);
       const ge = document.getElementById("gateError");
+      ge.classList.add("hidden");
       if (isLive()) {
         try {
           const res = await apiPost({ action: "verifyAdmin", adminPin: pin });
-          if (!res.ok) { ge.textContent = tr("errPin"); ge.classList.remove("hidden"); return; }
+          if (!res.ok) {
+            ge.textContent = res.error === "INVALID_PIN" ? tr("errPin") : `${tr("syncFail")} (${res.error || "error"})`;
+            ge.classList.remove("hidden");
+            return;
+          }
           session = { mode: "admin", adminPin: pin };
           saveSession();
           currentMember = res.member;
@@ -2082,7 +2095,7 @@
     // Change Admin PIN
     document.getElementById("changePinForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const np = document.getElementById("newAdminPin").value.trim();
+      const np = normalizeDigits(document.getElementById("newAdminPin").value);
       if (np.length < 4) { toast(tr("pinShort")); return; }
       if (isLive()) {
         try {
