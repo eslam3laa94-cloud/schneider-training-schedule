@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SE Training" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <title>Schneider Training Schedule | جدول تدريبات شنايدر</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #16a34a;
+      --primary-bright: #3dcd58;
+      --primary-soft: rgba(22, 163, 74, 0.14);
+      --primary-ink: #15803d;
+      --amber: #d97706;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --blue: #2563eb;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --danger: #dc2626;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #131c31;
+        --surface-2: #1c2842;
+        --border: #263451;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary-soft: rgba(61, 205, 88, 0.16);
+        --primary-ink: #4ade80;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Roboto, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Layout */
+    .shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 680px) { .shell { padding-bottom: 32px; } }
+
+    .header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+    .header-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--primary-bright); color: #052e16;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; margin: 0; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--muted); display: flex; gap: 5px; align-items: center; }
+
+    .actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: opacity 0.15s ease;
+    }
+    .btn:active { opacity: 0.72; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border-color: transparent;
+    }
+    .btn-soft {
+      background: var(--primary-soft); color: var(--primary-ink); border-color: rgba(22, 163, 74, 0.35);
+    }
+    .btn-danger {
+      background: transparent; color: var(--danger); border-color: rgba(220, 38, 38, 0.4);
+    }
+    .btn-icon { width: 34px; height: 34px; padding: 0; }
+
+    .subbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 10px;
+    }
+    .month-nav {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 3px;
+    }
+    .month-nav button {
+      border: none; background: transparent; border-radius: 8px;
+      height: 28px; min-width: 30px; font-weight: 800; font-size: 14px;
+    }
+    .month-nav button:hover { background: var(--surface-2); }
+    .month-label { min-width: 124px; text-align: center; font-size: 13px !important; padding: 0 8px; }
+
+    .tabs-desktop {
+      display: none; gap: 4px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 11px; padding: 3px;
+    }
+    @media (min-width: 680px) { .tabs-desktop { display: flex; } }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .badge-dot {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: 999px; background: var(--danger); color: #fff;
+      font-size: 11px; font-weight: 800;
+    }
+
+    main { padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-flush { padding: 0; overflow: hidden; }
+    .card-title { font-size: 14px; font-weight: 800; margin: 0 0 6px; }
+    .muted { color: var(--muted); font-size: 12px; margin: 0; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+    .sync-dot.live { background: var(--primary); }
+
+    /* KPIs */
+    .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 680px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    /* Legend & Matrix */
+    .legend {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 12px; color: var(--muted);
+    }
+    .legend-items { display: flex; flex-wrap: wrap; gap: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+
+    .bar-confirmed { background: var(--primary-soft); border: 1px solid rgba(22, 163, 74, 0.5); }
+    .bar-tentative { background: var(--amber-soft); border: 1px dashed rgba(217, 119, 6, 0.75); }
+    .bar-completed { background: var(--blue-soft); border: 1px solid rgba(37, 99, 235, 0.5); }
+    .bar-cancelled { background: var(--danger-soft); border: 1px solid rgba(220, 38, 38, 0.45); opacity: 0.72; text-decoration: line-through; }
+    .bar-conflict { box-shadow: 0 0 0 2px var(--danger); }
+
+    .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .matrix { min-width: 680px; direction: ltr; }
+    .matrix-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+    }
+    .matrix-week { border-bottom: 2px solid var(--border); }
+    .matrix-week:last-child { border-bottom: none; }
+    .matrix-head { background: var(--surface-2); font-size: 12px; font-weight: 800; }
+    .matrix-cell {
+      border-right: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      padding: 6px 2px;
+    }
+    .matrix-cell:last-child { border-right: none; }
+    .matrix-room {
+      background: var(--surface-2); font-size: 12px; font-weight: 800;
+      border-right: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .matrix-slot {
+      border: none; border-right: 1px solid var(--border);
+      background: transparent; padding: 0; margin: 0; width: 100%; height: 100%;
+    }
+    .matrix-slot:last-of-type { border-right: none; }
+    .matrix-slot:hover:not(:disabled) { background: rgba(22, 163, 74, 0.08); }
+    .weekend {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(128, 128, 128, 0.08),
+        rgba(128, 128, 128, 0.08) 4px,
+        rgba(128, 128, 128, 0.16) 4px,
+        rgba(128, 128, 128, 0.16) 8px
+      );
+    }
+    .bars-layer {
+      position: absolute; top: 4px; bottom: 4px; left: 58px; right: 0;
+      pointer-events: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 3px;
+    }
+    .bar-btn {
+      pointer-events: auto;
+      position: relative;
+      text-align: left;
+      padding: 5px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      color: var(--text);
+      display: block;
+      min-height: 40px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .bar-title { font-weight: 800; line-height: 1.2; }
+    .bar-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .date-pill {
+      min-width: 24px; height: 20px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+
+    /* Forms & Inputs */
+    .input, .select, .textarea {
+      width: 100%; padding: 9px 11px;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid rgba(22, 163, 74, 0.45); border-color: var(--primary);
+    }
+    .label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .stats-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 680px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: transparent; }
+
+    .item-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px;
+      display: flex; flex-direction: column; gap: 8px;
+      cursor: pointer; box-shadow: var(--shadow);
+    }
+    .item-card.conflict { border-color: var(--danger); }
+    .tag {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 7px; font-size: 11px; font-weight: 700;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .tag-green { background: var(--primary-soft); color: var(--primary-ink); border-color: transparent; }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+    .tag-red { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .row-gap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .divider { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 2px; }
+
+    /* Progress bars */
+    .prog-track { width: 100%; height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; }
+
+    /* Bottom nav on mobile */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      gap: 4px;
+    }
+    @media (min-width: 680px) { .bottom-nav { display: none; } }
+    .mob-tab {
+      position: relative; border: none; background: transparent; color: var(--muted);
+      border-radius: 10px; padding: 6px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 700;
+    }
+    .mob-tab.active { color: var(--primary-ink); background: var(--primary-soft); }
+
+    /* Gate screen */
+    .gate-wrap {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .gate-card {
+      width: 100%; max-width: 400px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* Modal */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 640px) { .backdrop { align-items: center; padding: 16px; } }
+    .modal {
+      width: 100%; max-width: 540px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      max-height: 92vh; overflow-y: auto;
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    @media (min-width: 640px) { .modal { border-radius: 18px; } }
+    .modal-head {
+      position: sticky; top: 0; z-index: 5;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    .alert {
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      border: 1px solid rgba(220, 38, 38, 0.45); background: var(--danger-soft); color: var(--danger);
+    }
+    .alert-amber {
+      border-color: rgba(217, 119, 6, 0.45); background: var(--amber-soft); color: var(--amber);
+    }
+    .alert-green {
+      border-color: rgba(22, 163, 74, 0.45); background: var(--primary-soft); color: var(--primary-ink);
+    }
+
+    .daily-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .daily-row { display: flex; align-items: center; gap: 8px; }
+    .daily-day { width: 112px; flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+    .check-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; font-size: 12px;
+    }
+    .check-item { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .member-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .member-row.pending { border-color: rgba(217, 119, 6, 0.55); }
+
+    .toast {
+      position: fixed; bottom: calc(82px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      z-index: 70; background: #0f172a; color: #f8fafc;
+      padding: 9px 16px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3); max-width: 90vw; text-align: center;
+    }
+    @media (min-width: 680px) { .toast { bottom: 24px; } }
+
+    .banner-viewer {
+      padding: 9px 12px; border-radius: 12px; font-size: 12px;
+      background: var(--amber-soft); border: 1px solid rgba(217, 119, 6, 0.4);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card { box-shadow: none !important; border-color: #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENTRY GATE -->
+  <div id="gateScreen" class="gate-wrap hidden">
+    <div class="gate-card">
+      <div class="row-between">
+        <div class="brand">
+          <div class="logo">SE</div>
+          <div>
+            <h1 class="brand-title" data-i18n="appTitle">جدول تدريبات شنايدر</h1>
+            <p class="muted" data-i18n="gateSub">بوابة الدخول للفريق — بدون حد أقصى للعدد</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-icon" id="btnLangGate" title="Language">EN</button>
+      </div>
+
+      <div class="row-between">
+        <span id="gateSyncPill" class="sync-pill"><span class="sync-dot"></span><span></span></span>
+      </div>
+
+      <div id="gateFormBox" style="display:flex;flex-direction:column;gap:12px;">
+        <form id="requestAccessForm" style="display:flex;flex-direction:column;gap:8px;">
+          <label class="label" data-i18n="enterNameLabel">اكتب اسمك للدخول أو إرسال طلب للمسؤول</label>
+          <input id="gateNameInput" class="input" type="text" required />
+          <button type="submit" class="btn btn-primary" style="padding:11px;" data-i18n="requestBtn">دخول / طلب إذن</button>
+        </form>
+
+        <div style="text-align:center;font-size:12px;color:var(--muted);" data-i18n="orWord">أو</div>
+
+        <button type="button" id="btnOpenAdminLogin" class="btn" style="padding:10px;" data-i18n="adminLoginBtn">دخول المسؤول (Admin)</button>
+
+        <div id="adminPinBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <input id="adminPinInput" class="input" type="password" inputmode="numeric" maxlength="10" style="text-align:center;" />
+          <button type="button" id="btnConfirmAdminPin" class="btn btn-primary" style="padding:10px;" data-i18n="confirmAdminBtn">تأكيد دخول المسؤول</button>
+        </div>
+
+        <div id="gateError" class="alert hidden"></div>
+      </div>
+
+      <div id="gateStatusBox" class="hidden" style="text-align:center;display:flex;flex-direction:column;gap:10px;padding:8px 0;">
+        <div id="gateStatusIcon" style="font-size:34px;">⏳</div>
+        <h2 id="gateStatusTitle" style="margin:0;font-size:15px;"></h2>
+        <p id="gateStatusText" class="muted" style="line-height:1.55;"></p>
+        <div class="grid-2" style="margin-top:4px;">
+          <button type="button" id="btnGateRefresh" class="btn" data-i18n="refreshStatus">تحديث الحالة</button>
+          <button type="button" id="btnGateChangeName" class="btn" data-i18n="changeName">تغيير الاسم</button>
+        </div>
+        <button type="button" id="btnGateTryAdmin" class="btn btn-soft hidden" data-i18n="demoAdminSwitch">تجربة الدخول كمسؤول</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="shell hidden">
+    <header class="header no-print">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">SE</div>
+          <div style="min-width:0;">
+            <h1 class="brand-title truncate" data-i18n="appTitle">جدول تدريبات شنايدر</h1>
+            <div class="brand-sub truncate">
+              <strong id="curUserName" style="color:var(--text);"></strong>
+              <span>•</span>
+              <span id="curUserRole"></span>
+              <span id="headerSyncDot" class="sync-dot" style="margin-inline-start:3px;"></span>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="btnLang" class="btn btn-icon" title="Switch Language">EN</button>
+          <button type="button" id="btnSyncNow" class="btn btn-icon" title="Sync">↻</button>
+          <button type="button" id="btnLogout" class="btn" data-i18n="logout">خروج</button>
+          <button type="button" id="btnAddTop" class="btn btn-primary" data-i18n="addTrainingBtn">+ تدريب</button>
+        </div>
+      </div>
+
+      <div class="subbar">
+        <div class="month-nav">
+          <button type="button" id="btnPrevMonth" aria-label="Previous Month">‹</button>
+          <button type="button" id="btnTodayMonth" class="month-label">ديسمبر 2026</button>
+          <button type="button" id="btnNextMonth" aria-label="Next Month">›</button>
+        </div>
+
+        <nav class="tabs-desktop">
+          <button type="button" class="tab-btn" data-tab="grid" data-i18n="tabGrid">الجدول</button>
+          <button type="button" class="tab-btn" data-tab="list" data-i18n="tabList">القائمة</button>
+          <button type="button" class="tab-btn" data-tab="stats" data-i18n="tabStats">الملخص</button>
+          <button type="button" class="tab-btn" data-tab="admin">
+            <span data-i18n="tabAdmin">الإدارة</span>
+            <span id="badgeDesk" class="badge-dot hidden">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div id="viewerBanner" class="banner-viewer hidden" data-i18n="viewerNotice">صلاحيتك الحالية: مشاهدة فقط. للتعديل تواصل مع المسؤول.</div>
+      <div id="demoBanner" class="alert alert-amber hidden row-between no-print">
+        <span data-i18n="demoNotice">وضع التجربة المحلي (غير مربوط بـ Google Sheet بعد).</span>
+        <button type="button" id="btnGoSheetSetup" class="btn" data-i18n="connectNow">ربط الشيت</button>
+      </div>
+
+      <!-- KPIs -->
+      <section class="kpis">
+        <div class="kpi"><div class="kpi-label" data-i18n="kpiTrainings">تدريبات الشهر</div><div id="kpiCount" class="kpi-val tabular">0</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="kpiTrainees">المتدربون</div><div id="kpiTrainees" class="kpi-val tabular">0</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="kpiMissing">بيانات ناقصة</div><div id="kpiMissing" class="kpi-val tabular" style="color:var(--amber);">0</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="kpiConflicts">تعارضات</div><div id="kpiConflicts" class="kpi-val tabular" style="color:var(--danger);">0</div></div>
+      </section>
+
+      <!-- VIEW: GRID -->
+      <section id="view-grid" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="legend">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch bar-confirmed"></span><span data-i18n="stConfirmed">مؤكد</span></span>
+            <span class="legend-item"><span class="swatch bar-tentative"></span><span data-i18n="stTentative">مبدئي</span></span>
+            <span class="legend-item"><span class="swatch bar-completed"></span><span data-i18n="stCompleted">منفّذ</span></span>
+            <span class="legend-item"><span class="swatch bar-confirmed bar-conflict"></span><span data-i18n="conflict">تعارض</span></span>
+          </div>
+          <span class="no-print" data-i18n="gridHint">اضغط على أي خانة لإضافة أو تعديل تدريب</span>
+        </div>
+        <div class="card card-flush">
+          <div class="matrix-scroll"><div id="calendarMatrix" class="matrix"></div></div>
+        </div>
+      </section>
+
+      <!-- VIEW: LIST -->
+      <section id="view-list" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card no-print" style="display:flex;flex-direction:column;gap:10px;">
+          <input id="searchInput" class="input" type="search" />
+          <div id="filterBar" class="chips"></div>
+        </div>
+        <div id="agendaList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <!-- VIEW: STATS -->
+      <section id="view-stats" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="stats-grid">
+          <div class="card">
+            <h2 class="card-title" data-i18n="roomUtilTitle">إشغال المعامل هذا الشهر</h2>
+            <div id="roomStats" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title" data-i18n="instDaysTitle">أيام التدريس لكل محاضر</h2>
+            <div id="instructorStats" style="display:flex;flex-direction:column;gap:10px;margin-top:8px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title" data-i18n="clientsTitle">العملاء والدول هذا الشهر</h2>
+          <div id="clientStats" class="chips" style="margin-top:8px;"></div>
+        </div>
+        <div class="card no-print">
+          <h2 class="card-title" data-i18n="exportTitle">مشاركة وتصدير الجدول</h2>
+          <div class="row-gap" style="margin-top:8px;">
+            <button type="button" id="btnExportWhatsApp" class="btn btn-primary" data-i18n="copyMonthWA">نسخ ملخص الشهر لواتساب</button>
+            <button type="button" id="btnExportCSV" class="btn" data-i18n="exportCSV">تصدير Excel (CSV)</button>
+            <button type="button" id="btnPrint" class="btn" data-i18n="printBtn">طباعة</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: ADMIN -->
+      <section id="view-admin" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <!-- Pending Requests -->
+        <div id="adminPendingCard" class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row-between">
+            <div>
+              <h2 class="card-title" data-i18n="pendingTitle">طلبات دخول بانتظار موافقتك</h2>
+              <p class="muted" data-i18n="pendingSub">عدد غير محدود من الأعضاء — اقبل أو ارفض أي طلب.</p>
+            </div>
+            <span id="teamCountBadge" class="tag tabular">0</span>
+          </div>
+          <div id="pendingList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Direct Add + Approved Members -->
+        <div id="adminMembersCard" class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 class="card-title" data-i18n="membersTitle">إدارة الأعضاء (إضافة مباشرة / صلاحيات / إخراج)</h2>
+          <form id="directAddForm" class="row-gap" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+            <input id="directName" class="input" type="text" style="flex:1;min-width:150px;" required />
+            <select id="directRole" class="select" style="width:130px;">
+              <option value="viewer" data-i18n="roleViewer">مشاهد</option>
+              <option value="editor" data-i18n="roleEditor">محرر</option>
+            </select>
+            <button type="submit" class="btn btn-primary" data-i18n="directAddBtn">إضافة مباشرة</button>
+          </form>
+          <p class="muted" data-i18n="directAddHint">الشخص المضاف مباشرة يدخل تلقائيًا فور كتابة نفس الاسم على موبايله بدون انتظار.</p>
+          <div id="membersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Google Sheets Connection -->
+        <div id="adminSheetCard" class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 class="card-title" data-i18n="sheetTitle">ربط Google Sheet (مزامنة لحظية)</h2>
+          <p class="muted" data-i18n="sheetSub">الصق رابط Web App من Apps Script (ينتهي بـ /exec). اتركه فارغًا لوضع التجربة المحلي.</p>
+          <form id="sheetConfigForm" style="display:flex;flex-direction:column;gap:8px;">
+            <input id="sheetUrlInput" class="input" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
+            <div class="row-gap">
+              <button type="submit" class="btn btn-primary" data-i18n="saveConnect">حفظ وربط الشيت</button>
+              <button type="button" id="btnCopyShareLink" class="btn btn-soft" data-i18n="copyTeamLink">نسخ رابط المشاركة للفريق</button>
+              <button type="button" id="btnClearSheetUrl" class="btn btn-danger" data-i18n="disconnectSheet">فصل الشيت</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Admin PIN -->
+        <div id="adminPinCard" class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <h2 class="card-title" data-i18n="pinTitle">رمز المسؤول (Admin PIN)</h2>
+          <p class="muted" data-i18n="pinSub">الرمز الافتراضي عند ربط الشيت لأول مرة هو 1234 — غيّره هنا فورًا لحماية صلاحياتك.</p>
+          <form id="changePinForm" class="row-gap">
+            <input id="newAdminPin" class="input" type="password" inputmode="numeric" minlength="4" maxlength="10" style="flex:1;min-width:140px;" />
+            <button type="submit" class="btn btn-primary" data-i18n="savePin">حفظ الرمز</button>
+          </form>
+        </div>
+
+        <!-- Rooms -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <h2 class="card-title" data-i18n="roomsTitle">المعامل والقاعات</h2>
+          <div id="roomsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <form id="addRoomForm" class="row-gap divider">
+            <input id="newRoomId" class="input" type="text" style="flex:1;min-width:120px;" required />
+            <input id="newRoomCap" class="input" type="number" min="1" max="200" value="12" style="width:90px;" />
+            <button type="submit" class="btn btn-primary" data-i18n="addBtn">إضافة</button>
+          </form>
+        </div>
+
+        <!-- Install PWA Guide -->
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <h2 class="card-title" data-i18n="installTitle">تثبيت التطبيق على أندرويد وآيفون</h2>
+          <p class="muted" data-i18n="installAndroid">أندرويد (Chrome): اضغط على زر التثبيت أدناه أو القائمة (⋮) ← تثبيت التطبيق / الإضافة للشاشة الرئيسية.</p>
+          <p class="muted" data-i18n="installIOS">آيفون (Safari): اضغط أيقونة المشاركة (Share) ← إضافة إلى الشاشة الرئيسية (Add to Home Screen).</p>
+          <div class="row-gap">
+            <button type="button" id="btnInstallPwa" class="btn btn-primary hidden" data-i18n="installBtn">تثبيت التطبيق الآن</button>
+            <button type="button" id="btnResetDemo" class="btn btn-danger" data-i18n="resetDemo">استعادة بيانات ديسمبر التجريبية</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav no-print">
+      <button type="button" class="mob-tab" data-tab="grid"><span>📅</span><span data-i18n="tabGrid">الجدول</span></button>
+      <button type="button" class="mob-tab" data-tab="list"><span>📋</span><span data-i18n="tabList">القائمة</span></button>
+      <button type="button" class="mob-tab" data-tab="stats"><span>📊</span><span data-i18n="tabStats">الملخص</span></button>
+      <button type="button" class="mob-tab" data-tab="admin">
+        <span style="position:relative;">👥<span id="badgeMob" class="badge-dot hidden" style="position:absolute;top:-5px;right:-14px;min-width:16px;height:16px;font-size:10px;">0</span></span>
+        <span data-i18n="tabAdmin">الإدارة</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- TRAINING MODAL -->
+  <div id="trainingModal" class="backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="margin:0;font-size:14px;font-weight:800;"></h3>
+        <button type="button" id="btnCloseModal" class="btn btn-icon" style="border:none;font-size:18px;">×</button>
+      </div>
+      <form id="trainingForm" class="modal-body">
+        <input type="hidden" id="fId" />
+        <datalist id="instructorsDatalist"></datalist>
+        <div id="conflictWarning" class="alert hidden"></div>
+
+        <div>
+          <label class="label" data-i18n="fCourse">اسم الكورس / التدريب *</label>
+          <input id="fTitle" class="input" type="text" required placeholder="P3 Protection Relay" />
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="label" data-i18n="fRoom">القاعة / المعمل *</label>
+            <select id="fRoom" class="select"></select>
+          </div>
+          <div>
+            <label class="label" data-i18n="fStatus">الحالة *</label>
+            <select id="fStatus" class="select">
+              <option value="confirmed" data-i18n="stConfirmed">مؤكد</option>
+              <option value="tentative" data-i18n="stTentative">مبدئي</option>
+              <option value="completed" data-i18n="stCompleted">منفّذ</option>
+              <option value="cancelled" data-i18n="stCancelled">ملغي</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="label" data-i18n="fStart">من تاريخ *</label>
+            <input id="fStart" class="input" type="date" required />
+          </div>
+          <div>
+            <label class="label" data-i18n="fEnd">إلى تاريخ *</label>
+            <input id="fEnd" class="input" type="date" required />
+          </div>
+        </div>
+
+        <div class="daily-box">
+          <div class="row-between">
+            <span style="font-size:12px;font-weight:800;" data-i18n="dailyTitle">المحاضر لكل يوم في التدريب</span>
+            <label class="check-item muted">
+              <input id="fIncludeWeekend" type="checkbox" style="accent-color:#16a34a;" />
+              <span data-i18n="includeWeekend">تضمين الجمعة/السبت</span>
+            </label>
+          </div>
+          <div id="dailyInstructorsBox" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label class="label" data-i18n="fClient">العميل / الدولة</label>
+            <input id="fClient" class="input" type="text" />
+          </div>
+          <div>
+            <label class="label" data-i18n="fAudience">الفئة</label>
+            <select id="fAudience" class="select">
+              <option value="" data-i18n="audNone">غير محدد</option>
+              <option value="مهندسين" data-i18n="audEng">مهندسين</option>
+              <option value="فنيين" data-i18n="audTech">فنيين</option>
+              <option value="مختلط" data-i18n="audMix">مختلط</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" data-i18n="fCount">عدد المتدربين</label>
+            <input id="fCount" class="input" type="number" min="0" max="500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="label" data-i18n="fReadiness">جاهزية التدريب</label>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" id="chkLab" style="accent-color:#16a34a;" /><span data-i18n="chkLab">تجهيز المعمل</span></label>
+            <label class="check-item"><input type="checkbox" id="chkMaterial" style="accent-color:#16a34a;" /><span data-i18n="chkMat">المادة العلمية</span></label>
+            <label class="check-item"><input type="checkbox" id="chkNames" style="accent-color:#16a34a;" /><span data-i18n="chkNames">كشف الأسماء</span></label>
+            <label class="check-item"><input type="checkbox" id="chkCerts" style="accent-color:#16a34a;" /><span data-i18n="chkCerts">الشهادات</span></label>
+          </div>
+        </div>
+
+        <div>
+          <label class="label" data-i18n="fNotes">ملاحظات</label>
+          <textarea id="fNotes" class="textarea" rows="2"></textarea>
+        </div>
+
+        <div class="row-between divider">
+          <div class="row-gap">
+            <button type="button" id="btnDeleteTraining" class="btn btn-danger hidden" data-i18n="deleteBtn">حذف</button>
+            <button type="button" id="btnShareOne" class="btn hidden" data-i18n="shareWA">نسخ واتساب</button>
+          </div>
+          <div class="row-gap">
+            <button type="button" id="btnCancelModal" class="btn" data-i18n="closeBtn">إغلاق</button>
+            <button type="submit" id="btnSaveTraining" class="btn btn-primary" data-i18n="saveBtn">حفظ</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    /* ========= Keys & Defaults ========= */
+    const K_LANG = "se_pwa_lang_v1";
+    const K_DEVICE = "se_pwa_device_v1";
+    const K_SHEET_URL = "se_pwa_sheet_url_v1";
+    const K_SESSION = "se_pwa_session_v1";
+    const K_DEMO_STATE = "se_pwa_demo_state_v1";
+
+    const I18N = {
+      ar: {
+        appTitle: "جدول تدريبات شنايدر",
+        gateSub: "بوابة الدخول للفريق — بدون حد أقصى للعدد",
+        enterNameLabel: "اكتب اسمك للدخول أو إرسال طلب للمسؤول",
+        namePlaceholder: "مثال: م/ خالد محمد",
+        requestBtn: "دخول / طلب إذن",
+        orWord: "أو",
+        adminLoginBtn: "دخول المسؤول (Admin)",
+        pinPlaceholder: "رمز المسؤول (الافتراضي: 1234)",
+        confirmAdminBtn: "تأكيد دخول المسؤول",
+        refreshStatus: "تحديث الحالة",
+        changeName: "تغيير الاسم",
+        demoAdminSwitch: "تجربة الدخول كمسؤول",
+        pendingTitleWait: "طلبك قيد موافقة المسؤول",
+        pendingTextWait: (n) => `أهلاً ${n} — وصل طلب دخولك للمسؤول. فور الموافقة هتدخل على الجدول تلقائيًا.`,
+        rejectedTitle: "تم رفض / إيقاف الدخول",
+        rejectedText: (n) => `عذرًا ${n}، المسؤول لم يسمح بالدخول لهذا الحساب حاليًا.`,
+        logout: "خروج",
+        addTrainingBtn: "+ تدريب",
+        tabGrid: "الجدول",
+        tabList: "القائمة",
+        tabStats: "الملخص",
+        tabAdmin: "الإدارة",
+        viewerNotice: "صلاحيتك الحالية: مشاهدة فقط. للتعديل تواصل مع المسؤول.",
+        demoNotice: "وضع التجربة المحلي (غير مربوط بـ Google Sheet بعد).",
+        liveMode: "متصل بـ Google Sheet",
+        localMode: "تجربة محلية",
+        connectNow: "ربط الشيت",
+        kpiTrainings: "تدريبات الشهر",
+        kpiTrainees: "المتدربون",
+        kpiMissing: "بيانات ناقصة",
+        kpiConflicts: "تعارضات",
+        stConfirmed: "مؤكد",
+        stTentative: "مبدئي",
+        stCompleted: "منفّذ",
+        stCancelled: "ملغي",
+        conflict: "تعارض",
+        gridHint: "اضغط على أي خانة لإضافة أو تعديل تدريب",
+        searchPlaceholder: "ابحث باسم الكورس، العميل، أو المحاضر...",
+        filterAll: "الكل",
+        filterMissing: "ناقص بيانات/محاضر",
+        audEng: "مهندسين",
+        audTech: "فنيين",
+        audMix: "مختلط",
+        audNone: "غير محدد",
+        roomUtilTitle: "إشغال المعامل هذا الشهر",
+        instDaysTitle: "أيام التدريس لكل محاضر",
+        clientsTitle: "العملاء والدول هذا الشهر",
+        exportTitle: "مشاركة وتصدير الجدول",
+        copyMonthWA: "نسخ ملخص الشهر لواتساب",
+        exportCSV: "تصدير Excel (CSV)",
+        printBtn: "طباعة",
+        pendingTitle: "طلبات دخول بانتظار موافقتك",
+        pendingSub: "عدد غير محدود من الأعضاء — اقبل أو ارفض أي طلب.",
+        noPending: "لا توجد طلبات دخول معلّقة حاليًا.",
+        membersTitle: "إدارة الأعضاء (إضافة مباشرة / صلاحيات / إخراج)",
+        directAddPlaceholder: "اسم العضو لإضافته مباشرة...",
+        directAddBtn: "إضافة مباشرة",
+        directAddHint: "الشخص المضاف مباشرة يدخل تلقائيًا فور كتابة نفس الاسم على موبايله بدون انتظار.",
+        roleAdmin: "مسؤول",
+        roleEditor: "محرر",
+        roleViewer: "مشاهد",
+        approveViewer: "قبول (مشاهد)",
+        approveEditor: "قبول (محرر)",
+        rejectBtn: "رفض",
+        makeEditor: "جعله محرر",
+        makeViewer: "جعله مشاهد",
+        kickBtn: "إخراج/حذف",
+        blockBtn: "إيقاف",
+        reallowBtn: "إعادة السماح",
+        boundTag: "مرتبط بجهاز",
+        waitingBindTag: "لم يدخل بعد",
+        rejectedTag: "مرفوض",
+        membersCount: (n) => `${n} عضو`,
+        sheetTitle: "ربط Google Sheet (مزامنة لحظية)",
+        sheetSub: "الصق رابط Web App من Apps Script (ينتهي بـ /exec). اتركه فارغًا لوضع التجربة المحلي.",
+        saveConnect: "حفظ وربط الشيت",
+        copyTeamLink: "نسخ رابط المشاركة للفريق",
+        disconnectSheet: "فصل الشيت",
+        pinTitle: "رمز المسؤول (Admin PIN)",
+        pinSub: "الرمز الافتراضي عند ربط الشيت لأول مرة هو 1234 — غيّره هنا فورًا لحماية صلاحياتك.",
+        pinNewPlaceholder: "رمز جديد (4 أرقام على الأقل)",
+        savePin: "حفظ الرمز",
+        roomsTitle: "المعامل والقاعات",
+        roomPlaceholder: "اسم القاعة (مثلاً G2)",
+        addBtn: "إضافة",
+        installTitle: "تثبيت التطبيق على أندرويد وآيفون",
+        installAndroid: "أندرويد (Chrome): اضغط على زر التثبيت أدناه أو القائمة (⋮) ← تثبيت التطبيق / الإضافة للشاشة الرئيسية.",
+        installIOS: "آيفون (Safari): اضغط أيقونة المشاركة (Share) ← إضافة إلى الشاشة الرئيسية (Add to Home Screen).",
+        installBtn: "تثبيت التطبيق الآن",
+        resetDemo: "استعادة بيانات ديسمبر التجريبية",
+        modalAdd: "إضافة تدريب جديد",
+        modalEdit: "تعديل التدريب والمحاضرين",
+        modalView: "تفاصيل التدريب",
+        fCourse: "اسم الكورس / التدريب *",
+        fRoom: "القاعة / المعمل *",
+        fStatus: "الحالة *",
+        fStart: "من تاريخ *",
+        fEnd: "إلى تاريخ *",
+        dailyTitle: "المحاضر لكل يوم في التدريب",
+        includeWeekend: "تضمين الجمعة/السبت",
+        instPlaceholder: "اسم المحاضر",
+        applyAll: "تعميم",
+        fClient: "العميل / الدولة",
+        fAudience: "الفئة",
+        fCount: "عدد المتدربين",
+        fReadiness: "جاهزية التدريب",
+        chkLab: "تجهيز المعمل",
+        chkMat: "المادة العلمية",
+        chkNames: "كشف الأسماء",
+        chkCerts: "الشهادات",
+        fNotes: "ملاحظات",
+        deleteBtn: "حذف",
+        shareWA: "نسخ واتساب",
+        closeBtn: "إغلاق",
+        saveBtn: "حفظ",
+        clientLbl: "العميل",
+        audLbl: "الفئة",
+        countLbl: "العدد",
+        readyLbl: "الجاهزية",
+        missingLbl: "ناقص",
+        completeLbl: "مكتمل البيانات ✓",
+        noInstYet: "لم يتم تحديد محاضرين لأيام التدريب بعد.",
+        noInstStats: "أضف المحاضرين في أيام التدريب لعرض الإحصائية.",
+        noClients: "لا توجد بيانات عملاء لهذا الشهر.",
+        noTrainings: "لا توجد تدريبات مطابقة لهذا الشهر.",
+        unassigned: "لم يُحدد",
+        instCount: (n) => `${n} محاضرين`,
+        trainingUnit: (n) => `${n} تدريب`,
+        dayUnit: (n) => `${n} يوم`,
+        capUnit: (c) => `السعة: ${c}`,
+        months: ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],
+        days: ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],
+        errPin: "رمز المسؤول غير صحيح.",
+        copied: "تم النسخ ✓",
+        saved: "تم الحفظ ✓",
+        synced: "تم التحديث من Google Sheet ✓",
+        syncFail: "تعذر الاتصال بـ Google Sheet — تأكد من الرابط والصلاحيات.",
+        roomConflict: (r, t, d) => `⚠️ تعارض قاعة: ${r} محجوزة لـ «${t}» (${d}).`,
+        instConflict: (i, iso, t, r) => `⚠️ تعارض محاضر: «${i}» مسجّل يوم ${iso} في «${t}» (${r}).`,
+        needFirstInst: "اكتب اسم المحاضر في أول يوم أولاً.",
+        endBeforeStart: "تاريخ النهاية لازم يكون بعد أو يساوي البداية.",
+        roomExists: "القاعة موجودة بالفعل.",
+        roomInUse: "لا يمكن حذف قاعة مرتبطة بتدريبات.",
+        badUrl: "الرابط لازم يبدأ بـ https://script.google.com/",
+        pinShort: "الرمز لازم يكون 4 أرقام على الأقل.",
+        missClient: "العميل", missAud: "الفئة", missCount: "العدد", missInst: "المحاضرين"
+      },
+      en: {
+        appTitle: "Schneider Training Schedule",
+        gateSub: "Team Access Gate — Unlimited Members",
+        enterNameLabel: "Enter your name to sign in or request access",
+        namePlaceholder: "e.g. Eng. Khaled Mohamed",
+        requestBtn: "Enter / Request Access",
+        orWord: "or",
+        adminLoginBtn: "Admin Login",
+        pinPlaceholder: "Admin PIN (default: 1234)",
+        confirmAdminBtn: "Confirm Admin Login",
+        refreshStatus: "Refresh Status",
+        changeName: "Change Name",
+        demoAdminSwitch: "Try as Admin (Demo)",
+        pendingTitleWait: "Awaiting Admin Approval",
+        pendingTextWait: (n) => `Hi ${n} — your access request was sent to the Admin. You will enter automatically once approved.`,
+        rejectedTitle: "Access Denied / Blocked",
+        rejectedText: (n) => `Sorry ${n}, the Admin has not permitted access for this account.`,
+        logout: "Sign out",
+        addTrainingBtn: "+ Training",
+        tabGrid: "Schedule",
+        tabList: "List",
+        tabStats: "Summary",
+        tabAdmin: "Admin",
+        viewerNotice: "Your role: View Only. Contact Admin to edit.",
+        demoNotice: "Local Demo Mode (not connected to Google Sheet yet).",
+        liveMode: "Google Sheet Live",
+        localMode: "Local Demo",
+        connectNow: "Connect Sheet",
+        kpiTrainings: "Trainings",
+        kpiTrainees: "Trainees",
+        kpiMissing: "Missing Info",
+        kpiConflicts: "Conflicts",
+        stConfirmed: "Confirmed",
+        stTentative: "Tentative",
+        stCompleted: "Completed",
+        stCancelled: "Cancelled",
+        conflict: "Conflict",
+        gridHint: "Tap any cell to add or edit a training",
+        searchPlaceholder: "Search course, client, or instructor...",
+        filterAll: "All",
+        filterMissing: "Missing Info",
+        audEng: "Engineers",
+        audTech: "Technicians",
+        audMix: "Mixed",
+        audNone: "Unspecified",
+        roomUtilTitle: "Lab Utilization This Month",
+        instDaysTitle: "Teaching Days per Instructor",
+        clientsTitle: "Clients & Countries",
+        exportTitle: "Share & Export",
+        copyMonthWA: "Copy Monthly Summary (WhatsApp)",
+        exportCSV: "Export Excel (CSV)",
+        printBtn: "Print",
+        pendingTitle: "Pending Access Requests",
+        pendingSub: "Unlimited members — approve or reject any request.",
+        noPending: "No pending access requests right now.",
+        membersTitle: "Manage Members (Direct Add / Roles / Remove)",
+        directAddPlaceholder: "Member name to pre-approve...",
+        directAddBtn: "Add Directly",
+        directAddHint: "Pre-added members enter immediately when they type the exact same name on their phone.",
+        roleAdmin: "Admin",
+        roleEditor: "Editor",
+        roleViewer: "Viewer",
+        approveViewer: "Approve (Viewer)",
+        approveEditor: "Approve (Editor)",
+        rejectBtn: "Reject",
+        makeEditor: "Make Editor",
+        makeViewer: "Make Viewer",
+        kickBtn: "Remove",
+        blockBtn: "Block",
+        reallowBtn: "Re-allow",
+        boundTag: "Device linked",
+        waitingBindTag: "Not joined yet",
+        rejectedTag: "Blocked",
+        membersCount: (n) => `${n} members`,
+        sheetTitle: "Google Sheet Sync (Real-time)",
+        sheetSub: "Paste your Apps Script Web App URL (ending in /exec). Leave empty for Local Demo mode.",
+        saveConnect: "Save & Connect",
+        copyTeamLink: "Copy Team Share Link",
+        disconnectSheet: "Disconnect",
+        pinTitle: "Admin PIN",
+        pinSub: "Default PIN after linking a new Sheet is 1234 — change it here to protect admin controls.",
+        pinNewPlaceholder: "New PIN (min 4 digits)",
+        savePin: "Save PIN",
+        roomsTitle: "Labs & Rooms",
+        roomPlaceholder: "Room code (e.g. G2)",
+        addBtn: "Add",
+        installTitle: "Install on Android & iPhone",
+        installAndroid: "Android (Chrome): Tap the Install button below or Menu (⋮) → Install app / Add to Home screen.",
+        installIOS: "iPhone (Safari): Tap Share → Add to Home Screen.",
+        installBtn: "Install App Now",
+        resetDemo: "Reset December Demo Data",
+        modalAdd: "Add New Training",
+        modalEdit: "Edit Training & Instructors",
+        modalView: "Training Details",
+        fCourse: "Course / Training Name *",
+        fRoom: "Lab / Room *",
+        fStatus: "Status *",
+        fStart: "Start Date *",
+        fEnd: "End Date *",
+        dailyTitle: "Instructor for Each Day",
+        includeWeekend: "Include Fri/Sat",
+        instPlaceholder: "Instructor name",
+        applyAll: "Apply all",
+        fClient: "Client / Country",
+        fAudience: "Audience",
+        fCount: "Trainees Count",
+        fReadiness: "Readiness Checklist",
+        chkLab: "Lab Equipment",
+        chkMat: "Course Material",
+        chkNames: "Attendees List",
+        chkCerts: "Certificates",
+        fNotes: "Notes",
+        deleteBtn: "Delete",
+        shareWA: "Copy WhatsApp",
+        closeBtn: "Close",
+        saveBtn: "Save",
+        clientLbl: "Client",
+        audLbl: "Audience",
+        countLbl: "Count",
+        readyLbl: "Readiness",
+        missingLbl: "Missing",
+        completeLbl: "Complete ✓",
+        noInstYet: "No daily instructors assigned yet.",
+        noInstStats: "Assign daily instructors to see totals here.",
+        noClients: "No client data for this month.",
+        noTrainings: "No trainings match this filter.",
+        unassigned: "Unassigned",
+        instCount: (n) => `${n} instructors`,
+        trainingUnit: (n) => `${n} trainings`,
+        dayUnit: (n) => `${n} days`,
+        capUnit: (c) => `Capacity: ${c}`,
+        months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+        days: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
+        errPin: "Invalid Admin PIN.",
+        copied: "Copied ✓",
+        saved: "Saved ✓",
+        synced: "Synced with Google Sheet ✓",
+        syncFail: "Could not reach Google Sheet — check URL & deployment access.",
+        roomConflict: (r, t, d) => `⚠️ Room conflict: ${r} is booked for "${t}" (${d}).`,
+        instConflict: (i, iso, t, r) => `⚠️ Instructor conflict: "${i}" is assigned on ${iso} to "${t}" (${r}).`,
+        needFirstInst: "Enter the first day's instructor name first.",
+        endBeforeStart: "End date must be on or after start date.",
+        roomExists: "Room already exists.",
+        roomInUse: "Cannot delete a room with scheduled trainings.",
+        badUrl: "URL must start with https://script.google.com/",
+        pinShort: "PIN must be at least 4 characters.",
+        missClient: "Client", missAud: "Audience", missCount: "Count", missInst: "Instructors"
+      }
+    };
+
+    const DAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
+
+    const DEFAULT_DEMO = {
+      rooms: [
+        { id: "G10", capacity: 14 },
+        { id: "G4", capacity: 12 },
+        { id: "G1", capacity: 10 }
+      ],
+      members: [
+        { id: "u-admin", name: "Admin", deviceId: "", status: "approved", role: "admin", requestedAt: "2026-12-01" },
+        { id: "u-pending-1", name: "Team Member (Demo)", deviceId: "demo-1", status: "pending", role: "viewer", requestedAt: "2026-12-22" }
+      ],
+      adminPin: "1234",
+      trainings: [
+        {
+          id: "sample-1", title: "Wiring & Troubleshooting + LV Earthing", room: "G10",
+          start: "2026-11-29", end: "2026-12-03", client: "Client A (Demo)", audience: "", count: "",
+          status: "confirmed", includeWeekend: false, dailyInstructors: {},
+          checklist: { lab: true, material: true, names: false, certs: false },
+          notes: "Demo entry — connect your private Google Sheet to load live schedules."
+        },
+        {
+          id: "sample-2", title: "P3 Protection Relay + P5 Protection Relay", room: "G4",
+          start: "2026-12-06", end: "2026-12-10", client: "Client B (Demo)", audience: "", count: "",
+          status: "confirmed", includeWeekend: false, dailyInstructors: {},
+          checklist: { lab: true, material: false, names: false, certs: false },
+          notes: "Demo entry."
+        },
+        {
+          id: "sample-3", title: "Tentative Group (Demo)", room: "G10",
+          start: "2026-12-08", end: "2026-12-09", client: "", audience: "", count: "",
+          status: "tentative", includeWeekend: false,
+          dailyInstructors: { "2026-12-08": "Instructor A", "2026-12-09": "Instructor A" },
+          checklist: { lab: false, material: false, names: false, certs: false },
+          notes: "Demo tentative slot."
+        },
+        {
+          id: "sample-4", title: "Arc Flash Protection", room: "G4",
+          start: "2026-12-13", end: "2026-12-17", client: "Client C (Demo)", audience: "", count: "",
+          status: "confirmed", includeWeekend: false, dailyInstructors: {},
+          checklist: { lab: false, material: false, names: false, certs: false },
+          notes: "Demo entry."
+        },
+        {
+          id: "sample-5", title: "P3 Protection Relay", room: "G4",
+          start: "2026-12-22", end: "2026-12-24", client: "Client D (Demo)", audience: "مهندسين", count: 5,
+          status: "confirmed", includeWeekend: false, dailyInstructors: {},
+          checklist: { lab: true, material: true, names: true, certs: false },
+          notes: "Demo entry — 5 Engineers."
+        }
+      ]
+    };
+
+    /* ========= State Initialization ========= */
+    let lang = localStorage.getItem(K_LANG) || "ar";
+    let deviceId = localStorage.getItem(K_DEVICE);
+    if (!deviceId) {
+      deviceId = "dev-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+      localStorage.setItem(K_DEVICE, deviceId);
+    }
+
+    // Allow auto-connecting from shared team URL (?api=https://script.google.com/...)
+    const urlParams = new URLSearchParams(window.location.search);
+    const apiFromUrl = urlParams.get("api");
+    if (apiFromUrl && apiFromUrl.startsWith("https://script.google.com/")) {
+      localStorage.setItem(K_SHEET_URL, apiFromUrl.trim());
+    }
+    let sheetUrl = localStorage.getItem(K_SHEET_URL) || "";
+
+    let session = loadJSON(K_SESSION, { mode: sheetUrl ? "none" : "admin", adminPin: "", userId: "u-admin" });
+    let state = sheetUrl
+      ? { rooms: [], trainings: [], members: [], adminPin: "" }
+      : loadJSON(K_DEMO_STATE, JSON.parse(JSON.stringify(DEFAULT_DEMO)));
+
+    let currentMember = null;
+    let currentYear = 2026;
+    let currentMonth = 11; // December 2026
+    let activeTab = "grid";
+    let activeFilter = "all";
+    let searchTerm = "";
+    let draftDaily = {};
+    let deferredInstallPrompt = null;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function saveSession() { localStorage.setItem(K_SESSION, JSON.stringify(session)); }
+    function saveDemo() { localStorage.setItem(K_DEMO_STATE, JSON.stringify(state)); }
+    function isLive() { return !!sheetUrl; }
+    function tr(key) { return I18N[lang][key]; }
+
+    function statusLabel(s) {
+      return s === "confirmed" ? tr("stConfirmed") :
+             s === "tentative" ? tr("stTentative") :
+             s === "completed" ? tr("stCompleted") : tr("stCancelled");
+    }
+    function roleLabel(r) {
+      return r === "admin" ? tr("roleAdmin") : r === "editor" ? tr("roleEditor") : tr("roleViewer");
+    }
+    function audienceLabel(a) {
+      if (a === "مهندسين") return tr("audEng");
+      if (a === "فنيين") return tr("audTech");
+      if (a === "مختلط") return tr("audMix");
+      return a || tr("audNone");
+    }
+
+    /* ========= Google Sheets API ========= */
+    async function apiPost(payload) {
+      const res = await fetch(sheetUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          ...payload,
+          deviceId: deviceId,
+          adminPin: session.mode === "admin" ? (session.adminPin || "") : ""
+        })
+      });
+      return res.json();
+    }
+
+    async function syncFromServer(showToast = false) {
+      if (!isLive()) {
+        // Local demo mode member resolution
+        if (session.mode === "admin") {
+          currentMember = state.members.find(m => m.role === "admin") || { id: "u-admin", name: "Admin", status: "approved", role: "admin" };
+        } else if (session.userId) {
+          currentMember = state.members.find(m => m.id === session.userId) || null;
+        } else {
+          currentMember = null;
+        }
+        renderRoot();
+        return;
+      }
+      try {
+        const data = await apiPost({ action: "bootstrap" });
+        if (!data || !data.ok) throw new Error(data && data.error || "API error");
+        if (data.approved) {
+          currentMember = data.member;
+          state.rooms = data.rooms || [];
+          state.trainings = data.trainings || [];
+          if (data.isAdmin) {
+            state.members = data.members || [];
+          } else if (session.mode === "admin") {
+            session.mode = "member";
+            session.adminPin = "";
+            saveSession();
+          }
+          if (showToast) toast(tr("synced"));
+        } else {
+          currentMember = data.member || null;
+          if (session.mode === "admin") {
+            session.mode = "none";
+            session.adminPin = "";
+            saveSession();
+          }
+        }
+        renderRoot();
+      } catch (e) {
+        toast(tr("syncFail"));
+        renderRoot();
+      }
+    }
+
+    /* ========= Auth Helpers ========= */
+    function isApproved() {
+      return !!(currentMember && currentMember.status === "approved");
+    }
+    function isAdmin() {
+      return !!(isApproved() && (currentMember.role === "admin" || session.mode === "admin"));
+    }
+    function canEdit() {
+      return !!(isApproved() && (currentMember.role === "admin" || currentMember.role === "editor"));
+    }
+
+    /* ========= Date Helpers ========= */
+    function toISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function fromISO(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function formatRange(startStr, endStr) {
+      const s = fromISO(startStr), e = fromISO(endStr);
+      const ms = tr("months");
+      if (startStr === endStr) return `${s.getDate()} ${ms[s.getMonth()]}`;
+      if (s.getMonth() === e.getMonth()) return `${s.getDate()}–${e.getDate()} ${ms[s.getMonth()]}`;
+      return `${s.getDate()} ${ms[s.getMonth()]} – ${e.getDate()} ${ms[e.getMonth()]}`;
+    }
+    function getDaysList(startStr, endStr, incWknd) {
+      if (!startStr || !endStr || endStr < startStr) return [];
+      const res = [];
+      let cur = fromISO(startStr), end = fromISO(endStr), guard = 0;
+      while (cur <= end && guard < 62) {
+        const dow = cur.getDay();
+        const isWknd = dow === 5 || dow === 6;
+        if (incWknd || !isWknd) {
+          res.push({
+            iso: toISO(cur),
+            dayName: tr("days")[dow],
+            shortDate: `${cur.getDate()} ${tr("months")[cur.getMonth()]}`,
+            isWknd
+          });
+        }
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+      }
+      return res;
+    }
+    function getMonthWeeks(y, m) {
+      const first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
+      const start = new Date(first); start.setDate(first.getDate() - first.getDay());
+      const weeks = [];
+      let cur = new Date(start);
+      while (cur <= last || cur.getDay() !== 0) {
+        if (cur.getDay() === 0) weeks.push([]);
+        weeks[weeks.length - 1].push(new Date(cur));
+        cur.setDate(cur.getDate() + 1);
+        if (cur > last && cur.getDay() === 0) break;
+      }
+      return weeks;
+    }
+    function overlaps(a1, a2, b1, b2) { return a1 <= b2 && b1 <= a2; }
+
+    function getDailySummary(t) {
+      const days = getDaysList(t.start, t.end, !!t.includeWeekend);
+      const map = t.dailyInstructors || {};
+      const assigned = days.filter(d => (map[d.iso] || "").trim().length > 0);
+      const uniqueNames = [...new Set(assigned.map(d => map[d.iso].trim()))];
+      return { days, assigned, uniqueNames, missingDays: days.length - assigned.length, map };
+    }
+    function getAllKnownInstructors() {
+      const set = new Set();
+      state.trainings.forEach(t => Object.values(t.dailyInstructors || {}).forEach(v => { if (v && v.trim()) set.add(v.trim()); }));
+      return [...set].sort();
+    }
+    function getMissingFields(t) {
+      const m = [];
+      if (!t.client || !t.client.trim()) m.push(tr("missClient"));
+      if (!t.audience) m.push(tr("missAud"));
+      if (!t.count || Number(t.count) <= 0) m.push(tr("missCount"));
+      const ds = getDailySummary(t);
+      if (ds.days.length > 0 && ds.assigned.length === 0) m.push(tr("missInst"));
+      else if (ds.missingDays > 0) m.push(`${tr("missInst")} (${ds.missingDays})`);
+      return m;
+    }
+    function findConflicts(list) {
+      const ids = new Set();
+      const active = list.filter(t => t.status !== "cancelled");
+      for (let i = 0; i < active.length; i++) {
+        for (let j = i + 1; j < active.length; j++) {
+          const a = active[i], b = active[j];
+          if (!overlaps(a.start, a.end, b.start, b.end)) continue;
+          if (a.room === b.room) { ids.add(a.id); ids.add(b.id); continue; }
+          const aM = a.dailyInstructors || {}, bM = b.dailyInstructors || {};
+          for (const iso of Object.keys(aM)) {
+            const ia = (aM[iso] || "").trim(), ib = (bM[iso] || "").trim();
+            if (ia && ib && ia === ib) { ids.add(a.id); ids.add(b.id); break; }
+          }
+        }
+      }
+      return ids;
+    }
+    function getMonthTrainings(y, m) {
+      const weeks = getMonthWeeks(y, m);
+      const min = toISO(weeks[0][0]), max = toISO(weeks[weeks.length - 1][6]);
+      return state.trainings.filter(t => overlaps(t.start, t.end, min, max)).sort((a, b) => a.start.localeCompare(b.start));
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    /* ========= Language Switcher ========= */
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      const toggleLabel = lang === "ar" ? "EN" : "ع";
+      document.getElementById("btnLang").textContent = toggleLabel;
+      document.getElementById("btnLangGate").textContent = toggleLabel;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const val = tr(el.dataset.i18n);
+        if (typeof val === "string") el.textContent = val;
+      });
+      document.getElementById("gateNameInput").placeholder = tr("namePlaceholder");
+      document.getElementById("adminPinInput").placeholder = tr("pinPlaceholder");
+      document.getElementById("searchInput").placeholder = tr("searchPlaceholder");
+      document.getElementById("directName").placeholder = tr("directAddPlaceholder");
+      document.getElementById("newAdminPin").placeholder = tr("pinNewPlaceholder");
+      document.getElementById("newRoomId").placeholder = tr("roomPlaceholder");
+      renderRoot();
+    }
+
+    /* ========= Render Root ========= */
+    function renderRoot() {
+      const pill = document.getElementById("gateSyncPill");
+      pill.innerHTML = `<span class="sync-dot ${isLive() ? "live" : ""}"></span><span>${isLive() ? tr("liveMode") : tr("localMode")}</span>`;
+      document.getElementById("headerSyncDot").className = "sync-dot" + (isLive() ? " live" : "");
+
+      if (!isApproved()) {
+        document.getElementById("gateScreen").classList.remove("hidden");
+        document.getElementById("appShell").classList.add("hidden");
+        renderGate();
+      } else {
+        document.getElementById("gateScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.remove("hidden");
+        renderApp();
+      }
+    }
+
+    function renderGate() {
+      const formBox = document.getElementById("gateFormBox");
+      const statusBox = document.getElementById("gateStatusBox");
+      document.getElementById("gateError").classList.add("hidden");
+
+      if (currentMember && (currentMember.status === "pending" || currentMember.status === "rejected")) {
+        formBox.classList.add("hidden");
+        statusBox.classList.remove("hidden");
+        const isPend = currentMember.status === "pending";
+        document.getElementById("gateStatusIcon").textContent = isPend ? "⏳" : "🚫";
+        document.getElementById("gateStatusTitle").textContent = isPend ? tr("pendingTitleWait") : tr("rejectedTitle");
+        document.getElementById("gateStatusText").textContent = isPend ? tr("pendingTextWait")(currentMember.name) : tr("rejectedText")(currentMember.name);
+        document.getElementById("btnGateTryAdmin").classList.toggle("hidden", isLive());
+      } else {
+        formBox.classList.remove("hidden");
+        statusBox.classList.add("hidden");
+      }
+    }
+
+    function renderApp() {
+      document.getElementById("curUserName").textContent = currentMember.name;
+      document.getElementById("curUserRole").textContent = roleLabel(currentMember.role);
+      document.getElementById("btnAddTop").classList.toggle("hidden", !canEdit());
+      document.getElementById("viewerBanner").classList.toggle("hidden", canEdit());
+      document.getElementById("demoBanner").classList.toggle("hidden", isLive() || !isAdmin());
+      document.getElementById("btnTodayMonth").textContent = `${tr("months")[currentMonth]} ${currentYear}`;
+
+      const pendCnt = isAdmin() ? state.members.filter(m => m.status === "pending").length : 0;
+      ["badgeDesk", "badgeMob"].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = pendCnt;
+        el.classList.toggle("hidden", pendCnt === 0);
+      });
+
+      renderTabs();
+      renderKPIs();
+      renderMatrix();
+      renderFilters();
+      renderAgenda();
+      renderStats();
+      renderAdmin();
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+      document.querySelectorAll(".mob-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+      ["grid", "list", "stats", "admin"].forEach(t => document.getElementById(`view-${t}`).classList.toggle("hidden", t !== activeTab));
+    }
+
+    function renderKPIs() {
+      const items = getMonthTrainings(currentYear, currentMonth).filter(t => t.status !== "cancelled");
+      const conflicts = findConflicts(state.trainings);
+      document.getElementById("kpiCount").textContent = items.length;
+      document.getElementById("kpiTrainees").textContent = items.reduce((s, t) => s + (Number(t.count) || 0), 0);
+      document.getElementById("kpiMissing").textContent = items.filter(t => getMissingFields(t).length > 0).length;
+      document.getElementById("kpiConflicts").textContent = items.filter(t => conflicts.has(t.id)).length;
+    }
+
+    function renderMatrix() {
+      const container = document.getElementById("calendarMatrix");
+      const weeks = getMonthWeeks(currentYear, currentMonth);
+      const conflicts = findConflicts(state.trainings);
+      const editable = canEdit();
+
+      let html = `<div class="matrix-row matrix-head"><div class="matrix-cell">Lab</div>`;
+      DAY_LETTERS.forEach((l, i) => {
+        html += `<div class="matrix-cell ${i >= 5 ? "weekend" : ""}">${l}</div>`;
+      });
+      html += `</div>`;
+
+      weeks.forEach((week, wi) => {
+        const wStart = toISO(week[0]), wEnd = toISO(week[6]);
+        html += `<div class="matrix-week">`;
+        state.rooms.forEach(room => {
+          const rows = state.trainings.filter(t => t.room === room.id && overlaps(t.start, t.end, wStart, wEnd));
+          const minH = Math.max(58, rows.length * 46 + 12);
+          html += `<div class="matrix-row" style="min-height:${minH}px;">`;
+          html += `<div class="matrix-room">${escapeHtml(room.id)}</div>`;
+          week.forEach((d, di) => {
+            const iso = toISO(d);
+            html += `<button type="button" class="matrix-slot ${di >= 5 ? "weekend" : ""}" style="${d.getMonth() !== currentMonth ? "opacity:0.45;" : ""}min-height:${minH}px;" data-add-room="${escapeHtml(room.id)}" data-add-date="${iso}" ${editable ? "" : "disabled"}></button>`;
+          });
+          if (rows.length > 0) {
+            html += `<div class="bars-layer">`;
+            rows.forEach(t => {
+              const sIdx = Math.max(0, Math.round((fromISO(t.start) - week[0]) / 86400000));
+              const eIdx = Math.min(6, Math.round((fromISO(t.end) - week[0]) / 86400000));
+              const ds = getDailySummary(t);
+              const meta = [];
+              if (t.client) meta.push(t.client);
+              if (t.audience) meta.push(audienceLabel(t.audience));
+              if (t.count) meta.push(t.count);
+              if (ds.uniqueNames.length === 1) meta.push(ds.uniqueNames[0]);
+              else if (ds.uniqueNames.length > 1) meta.push(tr("instCount")(ds.uniqueNames.length));
+              html += `<button type="button" data-edit-id="${escapeHtml(t.id)}" dir="auto"
+                class="bar-btn bar-${t.status} ${conflicts.has(t.id) ? "bar-conflict" : ""}"
+                style="margin-left:${(sIdx / 7) * 100}%;width:${((eIdx - sIdx + 1) / 7) * 100}%;">
+                <div class="bar-title truncate">${conflicts.has(t.id) ? "⚠️ " : ""}${escapeHtml(t.title)}</div>
+                <div class="bar-meta truncate">${escapeHtml(meta.join(" · ") || tr("kpiMissing"))}</div>
+              </button>`;
+            });
+            html += `</div>`;
+          }
+          html += `</div>`;
+        });
+        html += `<div class="matrix-row" style="background:var(--surface-2);"><div class="matrix-cell muted" style="font-size:11px;">W${wi + 1}</div>`;
+        week.forEach((d, di) => {
+          html += `<div class="matrix-cell ${di >= 5 ? "weekend" : ""}"><span class="date-pill tabular" style="${d.getMonth() !== currentMonth ? "opacity:0.5;" : ""}">${d.getDate()}</span></div>`;
+        });
+        html += `</div></div>`;
+      });
+      container.innerHTML = html;
+
+      container.querySelectorAll("[data-add-date]").forEach(b => b.addEventListener("click", () => {
+        if (canEdit()) openModal(null, { room: b.dataset.addRoom, start: b.dataset.addDate, end: b.dataset.addDate });
+      }));
+      container.querySelectorAll("[data-edit-id]").forEach(b => b.addEventListener("click", (e) => {
+        e.stopPropagation(); openModal(b.dataset.editId);
+      }));
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById("filterBar");
+      const chips = [
+        { id: "all", label: tr("filterAll") },
+        ...state.rooms.map(r => ({ id: "room:" + r.id, label: r.id })),
+        { id: "aud:مهندسين", label: tr("audEng") },
+        { id: "aud:فنيين", label: tr("audTech") },
+        { id: "missing", label: tr("filterMissing") },
+        { id: "tentative", label: tr("stTentative") }
+      ];
+      bar.innerHTML = chips.map(c => `<button type="button" class="chip ${activeFilter === c.id ? "active" : ""}" data-filter="${escapeHtml(c.id)}">${escapeHtml(c.label)}</button>`).join("");
+      bar.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("click", () => {
+        activeFilter = b.dataset.filter; renderFilters(); renderAgenda();
+      }));
+    }
+
+    function renderAgenda() {
+      const el = document.getElementById("agendaList");
+      const conflicts = findConflicts(state.trainings);
+      let items = getMonthTrainings(currentYear, currentMonth);
+      if (activeFilter.startsWith("room:")) items = items.filter(t => t.room === activeFilter.slice(5));
+      else if (activeFilter.startsWith("aud:")) items = items.filter(t => t.audience === activeFilter.slice(4));
+      else if (activeFilter === "missing") items = items.filter(t => t.status !== "cancelled" && getMissingFields(t).length > 0);
+      else if (activeFilter === "tentative") items = items.filter(t => t.status === "tentative");
+      if (searchTerm.trim()) {
+        const q = searchTerm.trim().toLowerCase();
+        items = items.filter(t => {
+          const ds = getDailySummary(t);
+          return (t.title || "").toLowerCase().includes(q) || (t.client || "").toLowerCase().includes(q) ||
+            (t.room || "").toLowerCase().includes(q) || ds.uniqueNames.some(n => n.toLowerCase().includes(q));
+        });
+      }
+      if (!items.length) {
+        el.innerHTML = `<div class="card muted" style="text-align:center;padding:28px;">${tr("noTrainings")}</div>`;
+        return;
+      }
+      el.innerHTML = items.map(t => {
+        const ds = getDailySummary(t);
+        const missing = getMissingFields(t);
+        const hasConf = conflicts.has(t.id);
+        const done = Object.values(t.checklist || {}).filter(Boolean).length;
+        const stCls = t.status === "confirmed" ? "tag-green" : t.status === "tentative" ? "tag-amber" : t.status === "completed" ? "tag-blue" : "tag-red";
+        const dailyHtml = ds.assigned.length > 0
+          ? `<div class="chips">` + ds.days.map(d => {
+              const name = (ds.map[d.iso] || "").trim();
+              return `<span class="tag ${name ? "" : "tag-amber"}">${d.dayName}: ${escapeHtml(name || tr("unassigned"))}</span>`;
+            }).join("") + `</div>`
+          : `<div class="muted" style="color:var(--amber);">${tr("noInstYet")}</div>`;
+
+        return `<article class="item-card ${hasConf ? "conflict" : ""}" data-edit-id="${escapeHtml(t.id)}">
+          <div class="row-between">
+            <div class="row-gap">
+              <span class="tag"><strong>${escapeHtml(t.room)}</strong></span>
+              <span class="tag ${stCls}">${statusLabel(t.status)}</span>
+              ${hasConf ? `<span class="tag tag-red">${tr("conflict")}!</span>` : ""}
+            </div>
+            <span class="muted tabular" style="font-weight:700;">${formatRange(t.start, t.end)}</span>
+          </div>
+          <div style="font-size:15px;font-weight:800;" dir="auto">${escapeHtml(t.title)}</div>
+          <div class="row-gap muted">
+            <span>${tr("clientLbl")}: <strong style="color:var(--text);">${escapeHtml(t.client || "—")}</strong></span>
+            <span>${tr("audLbl")}: <strong style="color:var(--text);">${escapeHtml(audienceLabel(t.audience))}</strong></span>
+            <span>${tr("countLbl")}: <strong style="color:var(--text);" class="tabular">${t.count || "—"}</strong></span>
+          </div>
+          ${dailyHtml}
+          <div class="row-between divider" style="font-size:12px;">
+            <span class="muted">${tr("readyLbl")}: <strong style="color:var(--text);" class="tabular">${done}/4</strong></span>
+            ${missing.length && t.status !== "cancelled" ? `<span style="color:var(--amber);font-weight:700;">${tr("missingLbl")}: ${missing.join("، ")}</span>` : `<span style="color:var(--primary-ink);font-weight:700;">${tr("completeLbl")}</span>`}
+          </div>
+        </article>`;
+      }).join("");
+      el.querySelectorAll("[data-edit-id]").forEach(c => c.addEventListener("click", () => openModal(c.dataset.editId)));
+    }
+
+    function renderStats() {
+      const items = getMonthTrainings(currentYear, currentMonth).filter(t => t.status !== "cancelled");
+      const maxR = Math.max(1, ...state.rooms.map(r => items.filter(t => t.room === r.id).length));
+      document.getElementById("roomStats").innerHTML = state.rooms.map(r => {
+        const cnt = items.filter(t => t.room === r.id).length;
+        return `<div><div class="row-between" style="font-size:12px;margin-bottom:4px;"><strong>${escapeHtml(r.id)}</strong><span class="muted tabular">${tr("trainingUnit")(cnt)}</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:${Math.round((cnt / maxR) * 100)}%;background:var(--primary);"></div></div></div>`;
+      }).join("");
+
+      const instMap = {};
+      items.forEach(t => {
+        const ds = getDailySummary(t);
+        ds.assigned.forEach(d => { const n = ds.map[d.iso].trim(); instMap[n] = (instMap[n] || 0) + 1; });
+      });
+      const instArr = Object.entries(instMap).sort((a, b) => b[1] - a[1]);
+      const instEl = document.getElementById("instructorStats");
+      if (!instArr.length) {
+        instEl.innerHTML = `<div class="muted">${tr("noInstStats")}</div>`;
+      } else {
+        const maxD = Math.max(1, ...instArr.map(x => x[1]));
+        instEl.innerHTML = instArr.map(([n, d]) => `<div><div class="row-between" style="font-size:12px;margin-bottom:4px;"><strong>${escapeHtml(n)}</strong><span class="muted tabular">${tr("dayUnit")(d)}</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:${Math.round((d / maxD) * 100)}%;background:var(--blue);"></div></div></div>`).join("");
+      }
+
+      const clients = [...new Set(items.map(t => t.client).filter(Boolean))];
+      document.getElementById("clientStats").innerHTML = clients.length
+        ? clients.map(c => `<span class="tag" style="padding:5px 10px;">${escapeHtml(c)}</span>`).join("")
+        : `<span class="muted">${tr("noClients")}</span>`;
+    }
+
+    function renderAdmin() {
+      const adm = isAdmin();
+      ["adminPendingCard", "adminMembersCard", "adminSheetCard", "adminPinCard"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", !adm);
+      });
+      document.getElementById("sheetUrlInput").value = sheetUrl;
+      document.getElementById("addRoomForm").classList.toggle("hidden", !adm);
+
+      if (adm) {
+        const pending = state.members.filter(m => m.status === "pending");
+        const rest = state.members.filter(m => m.status !== "pending");
+        const approvedCount = state.members.filter(m => m.status === "approved").length;
+        document.getElementById("teamCountBadge").textContent = tr("membersCount")(approvedCount);
+
+        const pList = document.getElementById("pendingList");
+        pList.innerHTML = pending.length === 0
+          ? `<div class="muted" style="text-align:center;padding:10px;background:var(--surface-2);border-radius:10px;">${tr("noPending")}</div>`
+          : pending.map(m => `<div class="member-row pending">
+              <div><div style="font-weight:800;">${escapeHtml(m.name)}</div><div class="muted tabular">${escapeHtml(m.requestedAt || "")}</div></div>
+              <div class="row-gap">
+                <button type="button" class="btn btn-primary" data-act="approve" data-role="viewer" data-id="${escapeHtml(m.id)}">${tr("approveViewer")}</button>
+                <button type="button" class="btn btn-soft" data-act="approve" data-role="editor" data-id="${escapeHtml(m.id)}">${tr("approveEditor")}</button>
+                <button type="button" class="btn btn-danger" data-act="reject" data-id="${escapeHtml(m.id)}">${tr("rejectBtn")}</button>
+              </div>
+            </div>`).join("");
+
+        const mList = document.getElementById("membersList");
+        mList.innerHTML = rest.map(m => {
+          const isRej = m.status === "rejected";
+          return `<div class="member-row">
+            <div class="row-gap">
+              <strong>${escapeHtml(m.name)}</strong>
+              <span class="tag ${isRej ? "tag-red" : m.role === "admin" ? "tag-green" : ""}">${isRej ? tr("rejectedTag") : roleLabel(m.role)}</span>
+              ${m.role !== "admin" && !isRej ? `<span class="tag">${(m.bound || m.deviceId) ? tr("boundTag") : tr("waitingBindTag")}</span>` : ""}
+            </div>
+            ${m.role !== "admin" ? `<div class="row-gap">
+              ${!isRej
+                ? `<button type="button" class="btn" data-act="toggle" data-id="${escapeHtml(m.id)}">${m.role === "editor" ? tr("makeViewer") : tr("makeEditor")}</button>
+                   <button type="button" class="btn btn-danger" data-act="reject" data-id="${escapeHtml(m.id)}">${tr("blockBtn")}</button>`
+                : `<button type="button" class="btn btn-soft" data-act="approve" data-role="viewer" data-id="${escapeHtml(m.id)}">${tr("reallowBtn")}</button>`}
+              <button type="button" class="btn btn-danger" data-act="remove" data-id="${escapeHtml(m.id)}">${tr("kickBtn")}</button>
+            </div>` : ""}
+          </div>`;
+        }).join("");
+
+        document.querySelectorAll("[data-act]").forEach(btn => btn.addEventListener("click", async () => {
+          const act = btn.dataset.act, id = btn.dataset.id, role = btn.dataset.role;
+          if (isLive()) {
+            try {
+              const mapAct = { approve: "approveMember", reject: "rejectMember", toggle: "toggleRole", remove: "removeMember" };
+              const res = await apiPost({ action: mapAct[act], memberId: id, role });
+              if (!res.ok) throw new Error(res.error);
+              state.members = res.members || [];
+              renderAdmin(); renderApp();
+              toast(tr("saved"));
+            } catch (e) { toast(tr("syncFail")); }
+          } else {
+            const m = state.members.find(x => x.id === id);
+            if (act === "approve" && m) { m.status = "approved"; m.role = role; }
+            else if (act === "reject" && m) { m.status = "rejected"; }
+            else if (act === "toggle" && m) { m.role = m.role === "editor" ? "viewer" : "editor"; }
+            else if (act === "remove") { state.members = state.members.filter(x => x.id !== id); }
+            saveDemo(); renderApp(); toast(tr("saved"));
+          }
+        }));
+      }
+
+      const rEl = document.getElementById("roomsList");
+      rEl.innerHTML = state.rooms.map(r => {
+        const cnt = state.trainings.filter(t => t.room === r.id).length;
+        return `<div class="member-row">
+          <div><strong>${escapeHtml(r.id)}</strong> <span class="muted">• ${tr("capUnit")(r.capacity)} • ${tr("trainingUnit")(cnt)}</span></div>
+          ${adm && state.rooms.length > 1 ? `<button type="button" class="btn btn-danger" data-del-room="${escapeHtml(r.id)}">${tr("deleteBtn")}</button>` : ""}
+        </div>`;
+      }).join("");
+      rEl.querySelectorAll("[data-del-room]").forEach(btn => btn.addEventListener("click", async () => {
+        const rid = btn.dataset.delRoom;
+        if (state.trainings.some(t => t.room === rid)) { toast(tr("roomInUse")); return; }
+        if (isLive()) {
+          try {
+            const res = await apiPost({ action: "deleteRoom", id: rid });
+            if (!res.ok) throw new Error(res.error);
+            state.rooms = res.rooms; renderApp();
+          } catch (e) { toast(tr("syncFail")); }
+        } else {
+          state.rooms = state.rooms.filter(r => r.id !== rid); saveDemo(); renderApp();
+        }
+      }));
+    }
+
+    /* ========= Modal & Daily Instructors ========= */
+    function renderDailyInputs() {
+      const box = document.getElementById("dailyInstructorsBox");
+      const start = document.getElementById("fStart").value;
+      const end = document.getElementById("fEnd").value;
+      const incWk = document.getElementById("fIncludeWeekend").checked;
+      const ro = !canEdit();
+      document.getElementById("instructorsDatalist").innerHTML = getAllKnownInstructors().map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+      const days = getDaysList(start, end, incWk);
+      if (!days.length) { box.innerHTML = `<span class="muted">—</span>`; return; }
+
+      box.innerHTML = days.map((d, idx) => `<div class="daily-row">
+        <div class="daily-day" style="${d.isWknd ? "color:var(--amber);" : ""}">${d.dayName} <span class="tabular">${d.shortDate}</span></div>
+        <input type="text" class="input" style="padding:6px 9px;font-size:12px;" list="instructorsDatalist" data-day="${d.iso}" value="${escapeHtml(draftDaily[d.iso] || "")}" placeholder="${tr("instPlaceholder")}" ${ro ? "disabled" : ""} />
+        ${idx === 0 && days.length > 1 && !ro ? `<button type="button" id="btnApplyAll" class="btn btn-soft" style="padding:6px 8px;flex-shrink:0;">${tr("applyAll")}</button>` : ""}
+      </div>`).join("");
+
+      box.querySelectorAll("[data-day]").forEach(inp => inp.addEventListener("input", () => {
+        draftDaily[inp.dataset.day] = inp.value; checkLiveConflict();
+      }));
+      const ab = document.getElementById("btnApplyAll");
+      if (ab) ab.addEventListener("click", () => {
+        const v = (draftDaily[days[0].iso] || "").trim();
+        if (!v) { toast(tr("needFirstInst")); return; }
+        days.forEach(d => { draftDaily[d.iso] = v; });
+        renderDailyInputs(); checkLiveConflict();
+      });
+    }
+
+    function openModal(editId, prefill = {}) {
+      const ro = !canEdit();
+      document.getElementById("fRoom").innerHTML = state.rooms.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.id)}</option>`).join("");
+      if (editId) {
+        const t = state.trainings.find(x => x.id === editId); if (!t) return;
+        document.getElementById("modalTitle").textContent = ro ? tr("modalView") : tr("modalEdit");
+        document.getElementById("fId").value = t.id;
+        document.getElementById("fTitle").value = t.title;
+        document.getElementById("fRoom").value = t.room;
+        document.getElementById("fStatus").value = t.status;
+        document.getElementById("fStart").value = t.start;
+        document.getElementById("fEnd").value = t.end;
+        document.getElementById("fIncludeWeekend").checked = !!t.includeWeekend;
+        document.getElementById("fClient").value = t.client || "";
+        document.getElementById("fAudience").value = t.audience || "";
+        document.getElementById("fCount").value = t.count || "";
+        document.getElementById("fNotes").value = t.notes || "";
+        document.getElementById("chkLab").checked = !!(t.checklist && t.checklist.lab);
+        document.getElementById("chkMaterial").checked = !!(t.checklist && t.checklist.material);
+        document.getElementById("chkNames").checked = !!(t.checklist && t.checklist.names);
+        document.getElementById("chkCerts").checked = !!(t.checklist && t.checklist.certs);
+        draftDaily = JSON.parse(JSON.stringify(t.dailyInstructors || {}));
+        document.getElementById("btnDeleteTraining").classList.toggle("hidden", ro);
+        document.getElementById("btnShareOne").classList.remove("hidden");
+      } else {
+        document.getElementById("modalTitle").textContent = tr("modalAdd");
+        document.getElementById("fId").value = "";
+        document.getElementById("fTitle").value = "";
+        document.getElementById("fRoom").value = prefill.room || (state.rooms[0] && state.rooms[0].id) || "G10";
+        document.getElementById("fStatus").value = "confirmed";
+        const d0 = prefill.start || toISO(new Date(currentYear, currentMonth, 1));
+        document.getElementById("fStart").value = d0;
+        document.getElementById("fEnd").value = prefill.end || d0;
+        document.getElementById("fIncludeWeekend").checked = false;
+        document.getElementById("fClient").value = "";
+        document.getElementById("fAudience").value = "";
+        document.getElementById("fCount").value = "";
+        document.getElementById("fNotes").value = "";
+        ["chkLab", "chkMaterial", "chkNames", "chkCerts"].forEach(id => document.getElementById(id).checked = false);
+        draftDaily = {};
+        document.getElementById("btnDeleteTraining").classList.add("hidden");
+        document.getElementById("btnShareOne").classList.add("hidden");
+      }
+      ["fTitle","fRoom","fStatus","fStart","fEnd","fIncludeWeekend","fClient","fAudience","fCount","fNotes","chkLab","chkMaterial","chkNames","chkCerts"].forEach(id => {
+        document.getElementById(id).disabled = ro;
+      });
+      document.getElementById("btnSaveTraining").classList.toggle("hidden", ro);
+      renderDailyInputs(); checkLiveConflict();
+      document.getElementById("trainingModal").classList.remove("hidden");
+    }
+    function closeModal() { document.getElementById("trainingModal").classList.add("hidden"); }
+
+    function checkLiveConflict() {
+      const warn = document.getElementById("conflictWarning");
+      const id = document.getElementById("fId").value;
+      const room = document.getElementById("fRoom").value;
+      const start = document.getElementById("fStart").value;
+      const end = document.getElementById("fEnd").value;
+      if (!start || !end || document.getElementById("fStatus").value === "cancelled") {
+        warn.classList.add("hidden"); return;
+      }
+      const rHit = state.trainings.find(t => t.id !== id && t.status !== "cancelled" && t.room === room && overlaps(start, end, t.start, t.end));
+      if (rHit) {
+        warn.textContent = tr("roomConflict")(room, rHit.title, formatRange(rHit.start, rHit.end));
+        warn.classList.remove("hidden"); return;
+      }
+      for (const [iso, raw] of Object.entries(draftDaily)) {
+        const inst = (raw || "").trim();
+        if (!inst || iso < start || iso > end) continue;
+        const iHit = state.trainings.find(t => t.id !== id && t.status !== "cancelled" && t.dailyInstructors && (t.dailyInstructors[iso] || "").trim() === inst);
+        if (iHit) {
+          warn.textContent = tr("instConflict")(inst, iso, iHit.title, iHit.room);
+          warn.classList.remove("hidden"); return;
+        }
+      }
+      warn.classList.add("hidden");
+    }
+
+    /* ========= Copy & Export ========= */
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast(tr("copied"))).catch(() => fallbackCopy(txt));
+      } else fallbackCopy(txt);
+    }
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast(tr("copied")); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function formatWAMonth() {
+      const items = getMonthTrainings(currentYear, currentMonth).filter(t => t.status !== "cancelled");
+      let txt = `📅 *${tr("appTitle")} — ${tr("months")[currentMonth]} ${currentYear}*\n`;
+      items.forEach(t => {
+        const ds = getDailySummary(t);
+        txt += `\n• *${t.title}* (${t.room}) — ${formatRange(t.start, t.end)} | ${statusLabel(t.status)}\n`;
+        const extra = [t.client, t.audience ? audienceLabel(t.audience) : "", t.count ? `${tr("countLbl")}: ${t.count}` : ""].filter(Boolean);
+        if (extra.length) txt += `  ${extra.join(" • ")}\n`;
+        if (ds.assigned.length) txt += `  👨‍🏫 ${ds.days.map(d => `${d.dayName}: ${(ds.map[d.iso] || "—").trim() || "—"}`).join(" | ")}\n`;
+      });
+      return txt;
+    }
+    function formatWAOne(t) {
+      const ds = getDailySummary(t);
+      let txt = `📌 *${t.title}* (${t.room})\n📆 ${formatRange(t.start, t.end)} | ${statusLabel(t.status)}\n`;
+      if (t.client) txt += `${tr("clientLbl")}: ${t.client}\n`;
+      if (t.audience) txt += `${tr("audLbl")}: ${audienceLabel(t.audience)}\n`;
+      if (t.count) txt += `${tr("countLbl")}: ${t.count}\n`;
+      if (ds.days.length) {
+        txt += `\n*${tr("dailyTitle")}:*\n` + ds.days.map(d => `- ${d.dayName} ${d.shortDate}: ${(ds.map[d.iso] || tr("unassigned")).trim() || tr("unassigned")}`).join("\n");
+      }
+      return txt;
+    }
+    function exportCSV() {
+      const items = getMonthTrainings(currentYear, currentMonth);
+      const head = ["Title","Room","Start","End","Client","Audience","Count","Status","DailyInstructors","Notes"];
+      const rows = items.map(t => {
+        const ds = getDailySummary(t);
+        const daily = ds.days.map(d => `${d.iso}:${(ds.map[d.iso] || "").trim()}`).join(" | ");
+        return [t.title,t.room,t.start,t.end,t.client||"",t.audience||"",t.count||"",statusLabel(t.status),daily,(t.notes||"").replace(/\n/g," ")]
+          .map(v => `"${String(v).replace(/"/g,'""')}"`).join(",");
+      });
+      const blob = new Blob(["\uFEFF" + [head.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url;
+      a.download = `schneider-trainings-${currentYear}-${String(currentMonth + 1).padStart(2,"0")}.csv`;
+      a.click(); URL.revokeObjectURL(url);
+    }
+
+    /* ========= Event Wiring ========= */
+    const toggleLang = () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem(K_LANG, lang); applyLang(); };
+    document.getElementById("btnLang").addEventListener("click", toggleLang);
+    document.getElementById("btnLangGate").addEventListener("click", toggleLang);
+    document.getElementById("btnSyncNow").addEventListener("click", () => syncFromServer(true));
+    document.getElementById("btnGoSheetSetup").addEventListener("click", () => { activeTab = "admin"; renderTabs(); document.getElementById("sheetUrlInput").focus(); });
+
+    // Gate events
+    document.getElementById("requestAccessForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("gateNameInput").value.trim();
+      if (!name) return;
+      if (isLive()) {
+        try {
+          const res = await apiPost({ action: "requestAccess", name });
+          if (!res.ok) throw new Error(res.error);
+          session = { mode: "member", adminPin: "" };
+          saveSession();
+          currentMember = res.member;
+          if (res.approved) await syncFromServer(false);
+          else renderRoot();
+        } catch (err) {
+          const ge = document.getElementById("gateError");
+          ge.textContent = tr("syncFail"); ge.classList.remove("hidden");
+        }
+      } else {
+        let ex = state.members.find(m => m.name.trim().toLowerCase() === name.toLowerCase());
+        if (!ex) {
+          ex = { id: "u-" + Date.now(), name, deviceId, status: "pending", role: "viewer", requestedAt: toISO(new Date()) };
+          state.members.push(ex); saveDemo();
+        }
+        session = { mode: "member", userId: ex.id, adminPin: "" };
+        saveSession(); currentMember = ex; renderRoot();
+      }
+    });
+
+    document.getElementById("btnOpenAdminLogin").addEventListener("click", () => {
+      if (!isLive() && !state.adminPin) {
+        session = { mode: "admin", userId: "u-admin", adminPin: "" };
+        saveSession(); activeTab = "admin"; syncFromServer(false); return;
+      }
+      document.getElementById("adminPinBox").classList.remove("hidden");
+      document.getElementById("adminPinInput").focus();
+    });
+
+    document.getElementById("btnConfirmAdminPin").addEventListener("click", async () => {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const ge = document.getElementById("gateError");
+      if (isLive()) {
+        try {
+          const res = await apiPost({ action: "verifyAdmin", adminPin: pin });
+          if (!res.ok) { ge.textContent = tr("errPin"); ge.classList.remove("hidden"); return; }
+          session = { mode: "admin", adminPin: pin };
+          saveSession();
+          currentMember = res.member;
+          state.rooms = res.rooms || []; state.trainings = res.trainings || []; state.members = res.members || [];
+          activeTab = "admin"; renderRoot();
+        } catch (e) { ge.textContent = tr("syncFail"); ge.classList.remove("hidden"); }
+      } else {
+        if (pin !== (state.adminPin || "1234")) { ge.textContent = tr("errPin"); ge.classList.remove("hidden"); return; }
+        session = { mode: "admin", userId: "u-admin", adminPin: pin };
+        saveSession(); activeTab = "admin"; syncFromServer(false);
+      }
+    });
+
+    document.getElementById("btnGateRefresh").addEventListener("click", () => syncFromServer(true));
+    document.getElementById("btnGateChangeName").addEventListener("click", () => {
+      currentMember = null; session = { mode: "none", adminPin: "", userId: null }; saveSession();
+      document.getElementById("gateNameInput").value = ""; renderRoot();
+    });
+    document.getElementById("btnGateTryAdmin").addEventListener("click", () => {
+      session = { mode: "admin", userId: "u-admin", adminPin: state.adminPin || "1234" };
+      saveSession(); activeTab = "admin"; syncFromServer(false);
+    });
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      session = { mode: "none", adminPin: "", userId: null }; currentMember = null; saveSession(); renderRoot();
+    });
+
+    // App navigation
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { activeTab = b.dataset.tab; renderTabs(); }));
+    document.getElementById("btnPrevMonth").addEventListener("click", () => { currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; } renderApp(); });
+    document.getElementById("btnNextMonth").addEventListener("click", () => { currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; } renderApp(); });
+    document.getElementById("btnTodayMonth").addEventListener("click", () => { currentYear = 2026; currentMonth = 11; renderApp(); });
+    document.getElementById("btnAddTop").addEventListener("click", () => openModal(null));
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+    document.getElementById("btnCancelModal").addEventListener("click", closeModal);
+    document.getElementById("trainingModal").addEventListener("click", (e) => { if (e.target.id === "trainingModal") closeModal(); });
+    ["fStart","fEnd","fIncludeWeekend"].forEach(id => document.getElementById(id).addEventListener("change", () => { renderDailyInputs(); checkLiveConflict(); }));
+    ["fRoom","fStatus"].forEach(id => document.getElementById(id).addEventListener("change", checkLiveConflict));
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchTerm = e.target.value; renderAgenda(); });
+
+    // Save training
+    document.getElementById("trainingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canEdit()) return;
+      const start = document.getElementById("fStart").value, end = document.getElementById("fEnd").value;
+      if (end < start) { toast(tr("endBeforeStart")); return; }
+      const incWk = document.getElementById("fIncludeWeekend").checked;
+      const valid = new Set(getDaysList(start, end, incWk).map(d => d.iso));
+      const cleanDaily = {};
+      Object.entries(draftDaily).forEach(([k, v]) => { if (valid.has(k) && v && v.trim()) cleanDaily[k] = v.trim(); });
+
+      const existingId = document.getElementById("fId").value;
+      const rec = {
+        id: existingId || ("tr-" + Date.now()),
+        title: document.getElementById("fTitle").value.trim(),
+        room: document.getElementById("fRoom").value,
+        status: document.getElementById("fStatus").value,
+        start, end, includeWeekend: incWk, dailyInstructors: cleanDaily,
+        client: document.getElementById("fClient").value.trim(),
+        audience: document.getElementById("fAudience").value,
+        count: document.getElementById("fCount").value ? Number(document.getElementById("fCount").value) : "",
+        notes: document.getElementById("fNotes").value.trim(),
+        checklist: {
+          lab: document.getElementById("chkLab").checked,
+          material: document.getElementById("chkMaterial").checked,
+          names: document.getElementById("chkNames").checked,
+          certs: document.getElementById("chkCerts").checked
+        }
+      };
+
+      if (isLive()) {
+        try {
+          const res = await apiPost({ action: "saveTraining", training: rec });
+          if (!res.ok) throw new Error(res.error);
+          state.trainings = res.trainings; closeModal(); renderApp(); toast(tr("saved"));
+        } catch (err) { toast(tr("syncFail")); }
+      } else {
+        const idx = state.trainings.findIndex(x => x.id === existingId);
+        if (idx >= 0) state.trainings[idx] = rec; else state.trainings.push(rec);
+        saveDemo(); closeModal(); renderApp(); toast(tr("saved"));
+      }
+    });
+
+    document.getElementById("btnDeleteTraining").addEventListener("click", async () => {
+      const id = document.getElementById("fId").value; if (!id || !canEdit()) return;
+      if (isLive()) {
+        try {
+          const res = await apiPost({ action: "deleteTraining", id });
+          if (!res.ok) throw new Error(res.error);
+          state.trainings = res.trainings; closeModal(); renderApp();
+        } catch (err) { toast(tr("syncFail")); }
+      } else {
+        state.trainings = state.trainings.filter(x => x.id !== id); saveDemo(); closeModal(); renderApp();
+      }
+    });
+
+    document.getElementById("btnShareOne").addEventListener("click", () => {
+      const t = state.trainings.find(x => x.id === document.getElementById("fId").value);
+      if (t) copyText(formatWAOne(t));
+    });
+    document.getElementById("btnExportWhatsApp").addEventListener("click", () => copyText(formatWAMonth()));
+    document.getElementById("btnExportCSV").addEventListener("click", exportCSV);
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    // Direct add member
+    document.getElementById("directAddForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("directName").value.trim();
+      const role = document.getElementById("directRole").value;
+      if (!name) return;
+      if (isLive()) {
+        try {
+          const res = await apiPost({ action: "addMemberDirect", name, role });
+          if (!res.ok) throw new Error(res.error);
+          state.members = res.members; document.getElementById("directName").value = ""; renderApp(); toast(tr("saved"));
+        } catch (err) { toast(tr("syncFail")); }
+      } else {
+        state.members.push({ id: "u-" + Date.now(), name, deviceId: "", status: "approved", role, requestedAt: toISO(new Date()) });
+        saveDemo(); document.getElementById("directName").value = ""; renderApp(); toast(tr("saved"));
+      }
+    });
+
+    // Rooms add
+    document.getElementById("addRoomForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("newRoomId").value.trim().toUpperCase();
+      const cap = Number(document.getElementById("newRoomCap").value) || 12;
+      if (!id) return;
+      if (state.rooms.some(r => r.id === id)) { toast(tr("roomExists")); return; }
+      if (isLive()) {
+        try {
+          const res = await apiPost({ action: "addRoom", id, capacity: cap });
+          if (!res.ok) throw new Error(res.error);
+          state.rooms = res.rooms; document.getElementById("newRoomId").value = ""; renderApp(); toast(tr("saved"));
+        } catch (err) { toast(tr("syncFail")); }
+      } else {
+        state.rooms.push({ id, capacity: cap }); saveDemo(); document.getElementById("newRoomId").value = ""; renderApp(); toast(tr("saved"));
+      }
+    });
+
+    // Google Sheet connect/disconnect
+    document.getElementById("sheetConfigForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = document.getElementById("sheetUrlInput").value.trim();
+      if (url && !url.startsWith("https://script.google.com/")) { toast(tr("badUrl")); return; }
+      sheetUrl = url;
+      if (url) localStorage.setItem(K_SHEET_URL, url); else localStorage.removeItem(K_SHEET_URL);
+      session = { mode: "none", adminPin: "", userId: null };
+      saveSession(); currentMember = null;
+      await syncFromServer(true);
+    });
+    document.getElementById("btnCopyShareLink").addEventListener("click", () => {
+      const base = window.location.origin + window.location.pathname;
+      const share = sheetUrl ? `${base}?api=${encodeURIComponent(sheetUrl)}` : base;
+      copyText(share);
+    });
+    document.getElementById("btnClearSheetUrl").addEventListener("click", () => {
+      sheetUrl = ""; localStorage.removeItem(K_SHEET_URL);
+      state = loadJSON(K_DEMO_STATE, JSON.parse(JSON.stringify(DEFAULT_DEMO)));
+      session = { mode: "admin", userId: "u-admin", adminPin: "" };
+      saveSession(); syncFromServer(false);
+    });
+
+    // Change Admin PIN
+    document.getElementById("changePinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const np = document.getElementById("newAdminPin").value.trim();
+      if (np.length < 4) { toast(tr("pinShort")); return; }
+      if (isLive()) {
+        try {
+          const res = await apiPost({ action: "setAdminPin", newPin: np });
+          if (!res.ok) throw new Error(res.error);
+          session.adminPin = np; saveSession(); document.getElementById("newAdminPin").value = ""; toast(tr("saved"));
+        } catch (err) { toast(tr("syncFail")); }
+      } else {
+        state.adminPin = np; saveDemo(); session.adminPin = np; saveSession(); document.getElementById("newAdminPin").value = ""; toast(tr("saved"));
+      }
+    });
+
+    document.getElementById("btnResetDemo").addEventListener("click", () => {
+      if (isLive()) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_DEMO));
+      session = { mode: "admin", userId: "u-admin", adminPin: "1234" };
+      saveDemo(); saveSession(); syncFromServer(false); toast(tr("saved"));
+    });
+
+    /* ========= PWA Service Worker & Install Prompt ========= */
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("btnInstallPwa").classList.remove("hidden");
+    });
+    document.getElementById("btnInstallPwa").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("btnInstallPwa").classList.add("hidden");
+    });
+
+    /* ========= Boot ========= */
+    applyLang();
+    syncFromServer(false);
+  </script>
+</body>
+</html>
